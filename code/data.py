@@ -9,7 +9,8 @@ STEP = 10        # window hop in frames
 def load(path):
     d = np.load(path, allow_pickle=False)
     return dict(X=d["X"], offsets=d["offsets"], labels=d["labels"],
-                scenarios=d["scenarios"], tracks=d["tracks"])
+                scenarios=d["scenarios"], tracks=d["tracks"],
+                devices=d["devices"] if "devices" in d.files else None)
 
 
 def build_windows(D, track_ids):

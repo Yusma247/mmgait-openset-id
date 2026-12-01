@@ -12,17 +12,18 @@ Frame #, # Obj, X, Y, Z, Doppler, Intensity, y, m, d, h, m, s (header row presen
 Measured from the timestamps: ~10 Hz native frame rate (median inter-frame gap
 0.098-0.102 s across both radar bands and both rooms), close enough to the mmGait10
 target rate that frames are used directly, in Frame # order, without resampling.
-Points per frame range 1-64 (same 64-point hardware ceiling as mmGait10), so the
-same fixed-size sampling scheme applies.
+Per Meng et al.'s own paper, the two bands have different native point ceilings
+(IWR1443/77Ghz: up to 64 points/frame; IWR6843/60Ghz: up to 100) -- both are
+resampled to --points (64, matching mmGait10's own format) below regardless.
 
-Only the 77Ghz_radar band is kept by default - closer to mmGait10's 77-81GHz cascade
-than 60Ghz, and keeping both would double-count every walk (both bands record the
-same simultaneous walk; issue #5 on the upstream repo notes the inter-radar offset
-needed to merge them isn't known, so they are kept as separate, unmerged devices
-rather than combined into one point cloud).
+Both radar bands are kept by default, as separate tracks tagged by the new `devices`
+field below - they record the same simultaneous walk, so this double-counts every
+walk rather than merging it (issue #5 on the upstream repo notes the inter-radar
+offset needed to merge the two point clouds isn't known).
 
 Reads  : <project>/people-gait-master/room{1,2}/1/*/<device>/*.csv
-Writes : <project>/prepared_peoplegait_64pts.npz (X, offsets, labels, scenarios, tracks)
+Writes : <project>/prepared_peoplegait_64pts.npz
+         (X, offsets, labels, scenarios, tracks, devices)
 """
 import argparse, os
 import numpy as np
@@ -33,7 +34,7 @@ P = argparse.ArgumentParser()
 P.add_argument("--points", type=int, default=64)
 P.add_argument("--root", default=None, help="override the people-gait-master folder")
 P.add_argument("--out", default=None, help="override the output .npz")
-P.add_argument("--devices", default="77Ghz_radar",
+P.add_argument("--devices", default="77Ghz_radar,60Ghz_radar",
                help="comma-separated radar folders to read, e.g. 77Ghz_radar,60Ghz_radar")
 A = P.parse_args()
 
@@ -102,14 +103,15 @@ for room in ROOMS:
                     bad.append((str(f.relative_to(ROOT)), f"{type(e).__name__}: {e}"))
                     continue
                 frames.append(arr)
-                meta.append((lab, f"{room}_{route}_{device}", str(f.relative_to(ROOT))))
+                meta.append((lab, f"{room}_{route}_{device}", str(f.relative_to(ROOT)), device))
 
 X = np.concatenate(frames, 0)
 offs = np.array([0] + list(np.cumsum([len(a) for a in frames])), np.int64)
 np.savez_compressed(OUT, X=X, offsets=offs,
                     labels=np.array([m[0] for m in meta], np.int64),
                     scenarios=np.array([m[1] for m in meta]),
-                    tracks=np.array([m[2] for m in meta]))
+                    tracks=np.array([m[2] for m in meta]),
+                    devices=np.array([m[3] for m in meta]))
 print("unreadable:", bad)
 print(f"tracks {len(meta)}  unique volunteers {len(set(m[0] for m in meta))}  "
       f"frames {X.shape} -> {OUT} ({os.path.getsize(OUT)/1e6:.1f} MB)")

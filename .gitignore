@@ -15,6 +15,9 @@
 /results/runs_xs/*.npz
 /results/runs/*.log
 /results/runs_xs/*.log
+/results/runs_xr/*.pt
+/results/runs_xr/*.npz
+/results/runs_xr/*.log
 /results/card.npy
 /results/shortcut_feats.npz
 
