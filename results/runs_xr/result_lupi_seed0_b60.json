@@ -1,0 +1,36 @@
+{
+ "seed": 0,
+ "budget_s": 60,
+ "subjects": [
+  1,
+  2,
+  6,
+  12,
+  22,
+  27,
+  45,
+  57,
+  58,
+  76,
+  88,
+  96,
+  100,
+  106,
+  107
+ ],
+ "results": {
+  "scratch": {
+   "closed_set_acc": 0.07816091954022988,
+   "final_loss": 0.4079753558659418
+  },
+  "halluc_scratch": {
+   "closed_set_acc": 0.06321839080459771,
+   "final_loss": 0.3671151858839122
+  },
+  "lupi_finetune": {
+   "closed_set_acc": 0.08735632183908046,
+   "final_loss": 1.2478237455541437
+  }
+ },
+ "collapse_std": 0.055593352764844894
+}
