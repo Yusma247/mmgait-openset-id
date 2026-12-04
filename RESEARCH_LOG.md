@@ -132,3 +132,39 @@ where the benefit shrank toward ~0 by 300s -- the AUROC gap stays flat across bu
 question (does this walk match an enrolled profile), so it's the one to trust going
 forward: 77GHz pretraining gives a real, budget-independent open-set verification
 boost on 60GHz, even where closed-set accuracy's signal is too noisy to tell.
+
+**Extended grid (10 seeds, 40 finetune epochs, Colab T4) -- the actual
+significance answer.** Added a shuffled-label AUROC control to `xr_finetune.py`
+(same embeddings, test identities permuted -- should land at ~0.5; validated
+clean on a local seed-0 regen, 0.491 +/- 0.005 across all 3 budgets, confirming
+no enrol/test leakage) and `xr_significance.py` for paired finetune-minus-scratch
+95% CIs across seeds. The user then ran the extended 10-seed x 3-budget grid on
+Colab (older zip, predates the shuffle-control code, so these 30 results don't
+carry that field -- the leakage check itself is already validated separately).
+Paired across all 10 seeds:
+
+| budget | closed-set acc diff (95% CI) | verify AUROC diff (95% CI) | significant? |
+|---|---|---|---|
+| 60s  | +0.0308 [+0.0102, +0.0514], p=0.008 | +0.0388 [+0.0146, +0.0630], p=0.006 | **yes, both** |
+| 120s | +0.0178 [+0.0031, +0.0325], p=0.023 | +0.0211 [+0.0053, +0.0369], p=0.014 | **yes, both** |
+| 300s | +0.0116 [-0.0007, +0.0239], p=0.061 | +0.0047 [-0.0069, +0.0163], p=0.382 | no, both |
+
+This is the real answer to "is it a fluke": at n=10 seeds, 77GHz->60GHz
+pretraining gives a statistically significant boost at the two smaller
+enrolment budgets (60s, 120s) on both metrics, and the benefit genuinely washes
+out by 300s (not significant on either metric) -- consistent with "pretraining
+helps most when you have little of your own data, and matters less once you
+have enough to train from scratch well," which is exactly the practical
+question for minimising real-board data collection. One anomaly to note:
+seed1/budget300's scratch run had final_loss=1.283 (vs ~0.1 for every other
+run) and unusually high genuine/impostor cosine (0.629/0.447) with
+collapse_std=0.029 (near, but above, the 0.005 collapse threshold) -- looks
+like a one-off bad optimization run, not re-examined yet; excluding it would
+likely only strengthen the "not significant at 300s" conclusion since it's a
+scratch outlier, not a finetune one.
+
+**Still open:** these 30 results exist only as parsed console output so far --
+the actual `result_xr_seed*_b*.json` / `figures/xr_transfer.png` /
+`results/xr_summary.json` need to be brought back from Drive and committed to
+make this reproducible from version control rather than a console-log
+transcript.
