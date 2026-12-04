@@ -8,6 +8,7 @@ import argparse, json, os, time
 import numpy as np
 import torch
 
+import calib
 import data as D_
 import paths
 import xr_split
@@ -92,6 +93,9 @@ train_loader = torch.utils.data.DataLoader(
 test_loader = torch.utils.data.DataLoader(
     D_.WindowSet(D, test_win, lmap, train=False), batch_size=64, shuffle=False,
     num_workers=A.workers)
+enrol_loader_eval = torch.utils.data.DataLoader(
+    D_.WindowSet(D, enrol_win, lmap, train=False), batch_size=64, shuffle=False,
+    num_workers=A.workers)
 
 
 def make_net(regime, seed):
@@ -121,6 +125,36 @@ def closed_set_acc(net, head):
         pred = head.cosine(net(x)).argmax(1)
         correct += (pred == y).sum().item(); total += len(y)
     return correct / max(total, 1)
+
+
+@torch.no_grad()
+def embed_all(net, loader):
+    net.eval()
+    embs, labs = [], []
+    for x, y, _, _ in loader:
+        embs.append(net(x.to(TORCH_DEVICE)).cpu().numpy())
+        labs.append(y.numpy())
+    return np.concatenate(embs), np.concatenate(labs)
+
+
+def verify_auroc(net):
+    """Open-set style verification AUROC: cosine(test window, enrolled subject's mean
+    embedding) for its true subject (genuine) vs every other enrolled subject (impostor).
+    Independent of the ArcFace head's learned class vectors -- matches the actual
+    deployment question ("does this walk match this enrolled person's profile?") rather
+    than closed-set argmax over a fixed roster."""
+    enrol_emb, enrol_lab = embed_all(net, enrol_loader_eval)
+    test_emb, test_lab = embed_all(net, test_loader)
+    proto = np.zeros((K, A.emb), dtype=np.float64)
+    for c in range(K):
+        v = enrol_emb[enrol_lab == c].mean(0)
+        proto[c] = v / (np.linalg.norm(v) + 1e-9)
+    sim = test_emb @ proto.T  # (n_test, K)
+    genuine = sim[np.arange(len(test_lab)), test_lab]
+    mask = np.ones_like(sim, dtype=bool)
+    mask[np.arange(len(test_lab)), test_lab] = False
+    impostor = sim[mask]
+    return calib.auroc(genuine, impostor), float(genuine.mean()), float(impostor.mean())
 
 
 results = {}
@@ -172,13 +206,17 @@ for regime in regimes:
             sched.step()
         log.append(dict(epoch=ep, loss=tot / max(nb, 1)))
     acc = closed_set_acc(net, head)
+    auroc_val, genuine_mean, impostor_mean = verify_auroc(net)
     with torch.no_grad():
         x0, _, _, _ = next(iter(test_loader))
         collapse_std = net(x0.to(TORCH_DEVICE)).std(0).mean().item()
-    results[regime] = dict(closed_set_acc=acc, final_loss=log[-1]["loss"], train_log=log,
-                           collapse_std=collapse_std)
+    results[regime] = dict(closed_set_acc=acc, verify_auroc=auroc_val,
+                           genuine_cos_mean=genuine_mean, impostor_cos_mean=impostor_mean,
+                           final_loss=log[-1]["loss"], train_log=log, collapse_std=collapse_std)
     print(f"[xr_finetune {tag}] {regime}: final_loss={log[-1]['loss']:.3f} "
-          f"closed_set_acc={acc:.3f} collapse_std={collapse_std:.6f} "
+          f"closed_set_acc={acc:.3f} verify_auroc={auroc_val:.3f} "
+          f"(genuine cos {genuine_mean:.3f} vs impostor cos {impostor_mean:.3f}) "
+          f"collapse_std={collapse_std:.6f} "
           f"({'LOOKS COLLAPSED' if collapse_std < 0.005 else 'ok'})", flush=True)
 
 out = dict(seed=A.seed, budget_s=A.budget_s, subjects=subjects,

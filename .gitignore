@@ -3,6 +3,9 @@
 /mmGait10_v2.zip
 /prepared_*.npz
 
+# Colab upload bundle (code+data+results snapshot) -- regenerable, see code/colab_training.ipynb
+/mmgait10_colab*.zip
+
 # Other raw datasets used for cross-dataset checks -- large, available from their
 # own sources (people-gait: github.com/mmGait/people-gait, MVRHAR: Zenodo 19917009)
 /people-gait-master/
