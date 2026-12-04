@@ -23,6 +23,10 @@
  "results": {
   "scratch": {
    "closed_set_acc": 0.1850574712643678,
+   "verify_auroc": 0.7037580922182587,
+   "verify_auroc_shuffled": 0.4921972142007814,
+   "genuine_cos_mean": 0.37621299244057416,
+   "impostor_cos_mean": 0.12826460181367713,
    "final_loss": 0.3476305885622345,
    "train_log": [
     {
@@ -110,6 +114,10 @@
   },
   "finetune": {
    "closed_set_acc": 0.19885057471264367,
+   "verify_auroc": 0.7468827737198724,
+   "verify_auroc_shuffled": 0.49335975690315764,
+   "genuine_cos_mean": 0.46856696044230267,
+   "impostor_cos_mean": 0.13953033254329267,
    "final_loss": 1.1266722413275738,
    "train_log": [
     {

@@ -52,6 +52,12 @@ print("\nOpen-set verification AUROC (test window vs enrolled profile, genuine v
       "impostor -- matches an unenrolled-walker deployment better than closed-set acc):")
 print(auroc_table)
 
+shuf = np.concatenate([metric_vals(b, r, "verify_auroc_shuffled") for b in BUDGETS for r in REGIMES])
+if len(shuf):
+    print(f"\nShuffled-label control AUROC (should be ~0.5 if there's no leakage): "
+          f"{shuf.mean():.3f} +/- {shuf.std():.3f} (n={len(shuf)})"
+          + ("  ** CHECK FOR LEAKAGE **" if abs(shuf.mean() - 0.5) > 0.03 else ""))
+
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4))
 cols = {"scratch": "#C44E52", "finetune": "#4C72B0"}
 for ax, key, ylabel in [(axes[0], "closed_set_acc", "closed-set accuracy (60Ghz test tail)"),

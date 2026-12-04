@@ -137,14 +137,7 @@ def embed_all(net, loader):
     return np.concatenate(embs), np.concatenate(labs)
 
 
-def verify_auroc(net):
-    """Open-set style verification AUROC: cosine(test window, enrolled subject's mean
-    embedding) for its true subject (genuine) vs every other enrolled subject (impostor).
-    Independent of the ArcFace head's learned class vectors -- matches the actual
-    deployment question ("does this walk match this enrolled person's profile?") rather
-    than closed-set argmax over a fixed roster."""
-    enrol_emb, enrol_lab = embed_all(net, enrol_loader_eval)
-    test_emb, test_lab = embed_all(net, test_loader)
+def verify_auroc_from_embeddings(enrol_emb, enrol_lab, test_emb, test_lab):
     proto = np.zeros((K, A.emb), dtype=np.float64)
     for c in range(K):
         v = enrol_emb[enrol_lab == c].mean(0)
@@ -155,6 +148,26 @@ def verify_auroc(net):
     mask[np.arange(len(test_lab)), test_lab] = False
     impostor = sim[mask]
     return calib.auroc(genuine, impostor), float(genuine.mean()), float(impostor.mean())
+
+
+def verify_auroc(net, seed):
+    """Open-set style verification AUROC: cosine(test window, enrolled subject's mean
+    embedding) for its true subject (genuine) vs every other enrolled subject (impostor).
+    Independent of the ArcFace head's learned class vectors -- matches the actual
+    deployment question ("does this walk match this enrolled person's profile?") rather
+    than closed-set argmax over a fixed roster.
+
+    Also returns a shuffled-label control: same embeddings, but test labels randomly
+    permuted before scoring. This should land at ~0.5 regardless of how good the
+    embedding is -- if it doesn't, something is leaking true identity into the metric
+    computation itself (e.g. enrol/test windows that aren't actually independent),
+    independent of whether pretraining helps."""
+    enrol_emb, enrol_lab = embed_all(net, enrol_loader_eval)
+    test_emb, test_lab = embed_all(net, test_loader)
+    real = verify_auroc_from_embeddings(enrol_emb, enrol_lab, test_emb, test_lab)
+    shuf_lab = np.random.default_rng(seed).permutation(test_lab)
+    shuffled_auroc, _, _ = verify_auroc_from_embeddings(enrol_emb, enrol_lab, test_emb, shuf_lab)
+    return real + (shuffled_auroc,)
 
 
 results = {}
@@ -206,16 +219,19 @@ for regime in regimes:
             sched.step()
         log.append(dict(epoch=ep, loss=tot / max(nb, 1)))
     acc = closed_set_acc(net, head)
-    auroc_val, genuine_mean, impostor_mean = verify_auroc(net)
+    auroc_val, genuine_mean, impostor_mean, auroc_shuffled = verify_auroc(net, A.seed)
     with torch.no_grad():
         x0, _, _, _ = next(iter(test_loader))
         collapse_std = net(x0.to(TORCH_DEVICE)).std(0).mean().item()
     results[regime] = dict(closed_set_acc=acc, verify_auroc=auroc_val,
+                           verify_auroc_shuffled=auroc_shuffled,
                            genuine_cos_mean=genuine_mean, impostor_cos_mean=impostor_mean,
                            final_loss=log[-1]["loss"], train_log=log, collapse_std=collapse_std)
+    leak_flag = "LEAKAGE SUSPECTED" if abs(auroc_shuffled - 0.5) > 0.05 else "ok"
     print(f"[xr_finetune {tag}] {regime}: final_loss={log[-1]['loss']:.3f} "
           f"closed_set_acc={acc:.3f} verify_auroc={auroc_val:.3f} "
           f"(genuine cos {genuine_mean:.3f} vs impostor cos {impostor_mean:.3f}) "
+          f"shuffled_auroc={auroc_shuffled:.3f} ({leak_flag}) "
           f"collapse_std={collapse_std:.6f} "
           f"({'LOOKS COLLAPSED' if collapse_std < 0.005 else 'ok'})", flush=True)
 
