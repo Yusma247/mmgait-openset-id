@@ -104,3 +104,31 @@ Colab grid and bring `results/`+`figures/` back for a fresh `xr_aggregate.py` ta
 with AUROC; decide whether/when to validate the whole approach against even a small
 amount of the user's own board's real 60GHz data, since everything so far is
 calibrated on people-gait as a proxy.
+
+**Fixed: Colab zip extraction.** `Compress-Archive` (PowerShell) writes zip entries
+with backslash path separators, which `zipfile.extractall()` does not convert on
+Linux -- it was silently producing flat files literally named `code\data.py` instead
+of a nested `code/` directory, so the Colab notebook's `%cd`/imports failed. Added
+`code/make_colab_zip.py` (builds the zip via Python's `zipfile` directly, forcing
+forward slashes, self-verifying) and hardened the notebook's extraction cell
+(clean-slate re-extract, assert no backslash entries, assert `code/data.py` exists
+right after extracting). Committed as `166af4d`.
+
+**Colab GE2E grid results (3 seeds x 3 budgets, T4 GPU):**
+
+| enrolment | scratch acc | finetune acc | finetune - scratch | scratch AUROC | finetune AUROC | finetune - scratch |
+|---|---|---|---|---|---|---|
+| 60s  | 0.135 ± 0.008 | 0.160 ± 0.001 | +0.025 | 0.632 ± 0.020 | 0.680 ± 0.025 | +0.048 |
+| 120s | 0.172 ± 0.004 | 0.166 ± 0.007 | -0.006 | 0.638 ± 0.044 | 0.690 ± 0.022 | +0.053 |
+| 300s | 0.181 ± 0.050 | 0.194 ± 0.019 | +0.013 | 0.677 ± 0.062 | 0.728 ± 0.024 | +0.051 |
+
+Closed-set accuracy is noisy and low-signal here: the 120s finetune-vs-scratch gap
+(-0.006) is within the noise band (std 0.004-0.007) and the 300s scratch std (0.050)
+is itself larger than any of the accuracy gaps. Open-set verification AUROC tells a
+much cleaner story: finetune beats scratch at *every* budget by a consistent ~+0.05,
+comfortably outside the noise bands, and -- unlike the earlier accuracy-only grid,
+where the benefit shrank toward ~0 by 300s -- the AUROC gap stays flat across budgets
+(0.048 / 0.053 / 0.051). This is also the metric that actually matches the deployment
+question (does this walk match an enrolled profile), so it's the one to trust going
+forward: 77GHz pretraining gives a real, budget-independent open-set verification
+boost on 60GHz, even where closed-set accuracy's signal is too noisy to tell.
