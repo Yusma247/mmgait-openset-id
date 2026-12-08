@@ -168,3 +168,61 @@ the actual `result_xr_seed*_b*.json` / `figures/xr_transfer.png` /
 `results/xr_summary.json` need to be brought back from Drive and committed to
 make this reproducible from version control rather than a console-log
 transcript.
+
+## 2026-12-07
+
+**Multi-person: switched to the real people-gait recordings.** people-gait has
+real recordings with 2-5 people walking at once (`room*/<N>/...`, the filename
+lists who). We had only ever used `N=1`. Audit of all 424 raw files
+(`code/mp_audit.py`, `results/mp_audit_summary.json`):
+
+- Files are clean: all readable, filename id count == N, `# Obj` matches,
+  ~0% glitch points, 10 Hz on both radars, every recording on both radars
+  (except 2 single-person files).
+- 65 of the 2-4-person recordings contain only people who also have
+  single-person data (2-person 338 min, 3-person 98 min, 4-person 87 min);
+  N=5 has only 2 such recordings (15 min) -> anecdotal only. 17 multi-person
+  walkers never appear alone (usable as open-set unknowns).
+- 77 GHz saturates at 64 points/frame: ~21 points per person alone, ~13 at N=5.
+- Per-frame DBSCAN counts the right number of people in only 15-73% of frames;
+  at N=5 it under-counts (merges people) in 83% of frames.
+- Only 2-10 multi-person recordings per seed contain just people from the
+  15-person held-out group of the cross-radar split -> the real-scene test needs
+  a model enrolled on all 48 people (train on single-person sessions, test on
+  the separate multi-person sessions).
+- Two small flaws in `pg_prep.py` (left unchanged so earlier results stay
+  reproducible; fixed in the new `mp_raw.py`): (1) most files start with a short
+  burst (median 0.3 s, max 3 s) before the frame counter resets, and sorting by
+  frame number moves it to the end of the track (inside the test tail);
+  (2) the radar sometimes runs with nothing detected for up to 386 s, and
+  dropping empty frames lets a window join moments minutes apart. Both affect
+  < 1% of windows by estimate.
+- A centred single-person frame has ~1.2 m x/y spread -- it includes clutter and
+  multipath, not just the body. In multi-person scenes the model only sees the
+  tracker's cluster, so the new pipeline trains on the tracker's person-frames too.
+
+**Literature (2026-12-07):** the best single-radar systems pair a classical
+tracker with the identity model and let identity help the tracker. Pegoraro &
+Rossi 2021 (IEEE Access; same group as this dataset's open-set paper): DBSCAN on
+x-y, Kalman, track confirmation 10/30, per-track identity smoothing +
+one-to-one assignment -> 91.6% for 3 people among 8 in an unseen room; on
+people-gait single-person data (from their PDF) fixed route 83-92%, free route
+only 64-70% (mmGaitNet 45%). HDNet 2022: point flow + frame sampling +
+Transformer, 96.5% on people-gait single-person; notes that DBSCAN separation
+"introduces recognition error". Consensus limit: ~3 people per radar.
+Plan with an 8-step ablation ladder:
+`docs/superpowers/plans/2026-12-07-multiperson-real-data.md`.
+
+**Tracker tuning (local, `mp_tune_tracker.py`).** The full tracker (confirmation,
+cluster split, merge) beats the simple one (DBSCAN + Kalman + Hungarian) by a
+wide margin. The simple tracker turns every ghost into a track: right count in
+only 2-28% of frames, even for one person. Best settings differ per radar (60 GHz
+has about 2x the points), saved in `results/mp_tracker_best.json`:
+
+| radar | 1 person: count==1 | real N=2 | N=3 | N=4 | N=5 | composite purity N=2/3/5 |
+|---|---|---|---|---|---|---|
+| 77 GHz | 0.90 | 0.87 | 0.77 | 0.57 | 0.24 | .87/.93/.86 |
+| 60 GHz | 0.87 | 0.69 | 0.78 | 0.42 | 0.19 | .98/.91/.79 |
+
+(count==N = share of frames with exactly N confirmed tracks). N>=4 is mostly
+under-counted, in line with the literature.
