@@ -1,0 +1,1824 @@
+{
+ "unreadable": [],
+ "id_count_mismatch": [],
+ "duplicate_ids": [],
+ "unpaired": [
+  [
+   "room1",
+   "1",
+   "free_route",
+   "016"
+  ],
+  [
+   "room1",
+   "1",
+   "free_route",
+   "106"
+  ]
+ ],
+ "pair_overlap_frac": {
+  "min": 0.48431039229365846,
+  "median": 0.9493686222772909
+ },
+ "pairs_low_overlap": [
+  [
+   "room1",
+   "1",
+   "fixed_route",
+   "084"
+  ],
+  [
+   "room1",
+   "1",
+   "fixed_route",
+   "106"
+  ],
+  [
+   "room1",
+   "2",
+   "free_route",
+   "096_100"
+  ],
+  [
+   "room2",
+   "1",
+   "fixed_route",
+   "013"
+  ],
+  [
+   "room2",
+   "1",
+   "fixed_route",
+   "027"
+  ],
+  [
+   "room2",
+   "1",
+   "fixed_route",
+   "085"
+  ],
+  [
+   "room2",
+   "2",
+   "fixed_route",
+   "011_030"
+  ],
+  [
+   "room2",
+   "3",
+   "fixed_route",
+   "038_039_091"
+  ],
+  [
+   "room2",
+   "5",
+   "fixed_route",
+   "026_036_042_092_093"
+  ],
+  [
+   "room2",
+   "5",
+   "free_route",
+   "026_036_042_092_093"
+  ]
+ ],
+ "multi_people_ids_total": 59,
+ "multi_people_ids_not_in_single": [
+  9,
+  14,
+  18,
+  19,
+  26,
+  30,
+  36,
+  43,
+  44,
+  60,
+  71,
+  73,
+  83,
+  87,
+  92,
+  98,
+  99
+ ],
+ "multi_recordings_by_n": {
+  "2": 56,
+  "3": 28,
+  "4": 15,
+  "5": 8
+ },
+ "multi_all_known_by_n": {
+  "2": 42,
+  "3": 12,
+  "4": 11,
+  "5": 2
+ },
+ "multi_all_known_minutes_by_n": {
+  "2": 338.5,
+  "3": 98.5,
+  "4": 86.6,
+  "5": 14.9
+ },
+ "multi_all_in_finetune_group_by_seed": {
+  "0": {
+   "2": 4
+  },
+  "1": {
+   "2": 4
+  },
+  "2": {
+   "2": 6
+  },
+  "3": {
+   "2": 6,
+   "3": 2
+  },
+  "4": {
+   "2": 8
+  },
+  "5": {
+   "2": 6,
+   "4": 2
+  },
+  "6": {
+   "2": 6,
+   "3": 2
+  },
+  "7": {
+   "2": 4
+  },
+  "8": {
+   "2": 10
+  },
+  "9": {
+   "2": 2
+  }
+ },
+ "by_n_device": [
+  {
+   "n": 1,
+   "device": "60Ghz_radar",
+   "files": 105,
+   "minutes": 841.3,
+   "median_dt": 0.1000000001,
+   "pts_med": 28.0,
+   "pts_p90": 46.0,
+   "static": 0.0396615899,
+   "glitch": 9.96e-07,
+   "frame_gaps": 0.0018836045,
+   "nobj_mismatch": 3.2251e-06,
+   "x_span": 4.6009,
+   "y_span": 7.109647,
+   "clusters_med": 1.0,
+   "clusters_eq_n": 0.5111428571,
+   "clusters_lt_n": 0.0340952381,
+   "clusters_gt_n": 0.4547619048,
+   "mv3_eq_n": 0.4538730159,
+   "mv3_lt_n": 0.0233333333,
+   "resets": 0.419047619,
+   "pre_reset_s": 0.0,
+   "gaps_gt_1s": 88,
+   "max_gap_s": 386.46
+  },
+  {
+   "n": 1,
+   "device": "77Ghz_radar",
+   "files": 105,
+   "minutes": 833.2,
+   "median_dt": 0.098,
+   "pts_med": 21.0,
+   "pts_p90": 42.0,
+   "static": 0.1418100874,
+   "glitch": 2.4717e-05,
+   "frame_gaps": 0.0186662399,
+   "nobj_mismatch": 0.0,
+   "x_span": 4.3828,
+   "y_span": 6.1523,
+   "clusters_med": 1.0,
+   "clusters_eq_n": 0.7270793651,
+   "clusters_lt_n": 0.030952381,
+   "clusters_gt_n": 0.241968254,
+   "mv3_eq_n": 0.7342222222,
+   "mv3_lt_n": 0.0072380952,
+   "resets": 0.6857142857,
+   "pre_reset_s": 0.277,
+   "gaps_gt_1s": 146,
+   "max_gap_s": 123.5900000001
+  },
+  {
+   "n": 2,
+   "device": "60Ghz_radar",
+   "files": 56,
+   "minutes": 456.6,
+   "median_dt": 0.1000000001,
+   "pts_med": 46.0,
+   "pts_p90": 64.0,
+   "static": 0.0372410113,
+   "glitch": 1.9204e-05,
+   "frame_gaps": 0.0016099695,
+   "nobj_mismatch": 2.8695e-06,
+   "x_span": 4.44355,
+   "y_span": 6.929653,
+   "clusters_med": 3.0,
+   "clusters_eq_n": 0.3724404762,
+   "clusters_lt_n": 0.0970833333,
+   "clusters_gt_n": 0.5304761905,
+   "mv3_eq_n": 0.3253571429,
+   "mv3_lt_n": 0.0710119048,
+   "resets": 0.625,
+   "pre_reset_s": 0.3950000001,
+   "gaps_gt_1s": 45,
+   "max_gap_s": 180.5650000002
+  },
+  {
+   "n": 2,
+   "device": "77Ghz_radar",
+   "files": 56,
+   "minutes": 450.8,
+   "median_dt": 0.0999999999,
+   "pts_med": 41.0,
+   "pts_p90": 64.0,
+   "static": 0.136126568,
+   "glitch": 7.9718e-06,
+   "frame_gaps": 0.0033582366,
+   "nobj_mismatch": 0.0,
+   "x_span": 4.16405,
+   "y_span": 6.21875,
+   "clusters_med": 2.0,
+   "clusters_eq_n": 0.5339285714,
+   "clusters_lt_n": 0.1603571429,
+   "clusters_gt_n": 0.3057142857,
+   "mv3_eq_n": 0.5864880952,
+   "mv3_lt_n": 0.1130357143,
+   "resets": 0.5535714286,
+   "pre_reset_s": 0.2380000001,
+   "gaps_gt_1s": 70,
+   "max_gap_s": 120.892
+  },
+  {
+   "n": 3,
+   "device": "60Ghz_radar",
+   "files": 28,
+   "minutes": 225.8,
+   "median_dt": 0.1,
+   "pts_med": 56.5,
+   "pts_p90": 65.5,
+   "static": 0.0377423957,
+   "glitch": 1.00727e-05,
+   "frame_gaps": 0.0008717534,
+   "nobj_mismatch": 0.0,
+   "x_span": 4.3060525,
+   "y_span": 6.800844,
+   "clusters_med": 3.0,
+   "clusters_eq_n": 0.3716666667,
+   "clusters_lt_n": 0.2205952381,
+   "clusters_gt_n": 0.4077380952,
+   "mv3_eq_n": 0.3526190476,
+   "mv3_lt_n": 0.1428571429,
+   "resets": 0.6428571429,
+   "pre_reset_s": 0.4665,
+   "gaps_gt_1s": 26,
+   "max_gap_s": 180.3329999999
+  },
+  {
+   "n": 3,
+   "device": "77Ghz_radar",
+   "files": 28,
+   "minutes": 227.5,
+   "median_dt": 0.101,
+   "pts_med": 52.5,
+   "pts_p90": 64.0,
+   "static": 0.1349631951,
+   "glitch": 3.28336e-05,
+   "frame_gaps": 0.0030625277,
+   "nobj_mismatch": 0.0,
+   "x_span": 3.8762,
+   "y_span": 6.63985,
+   "clusters_med": 3.0,
+   "clusters_eq_n": 0.4370238095,
+   "clusters_lt_n": 0.3397619048,
+   "clusters_gt_n": 0.2232142857,
+   "mv3_eq_n": 0.4942857143,
+   "mv3_lt_n": 0.2729761905,
+   "resets": 0.6428571429,
+   "pre_reset_s": 0.2660000001,
+   "gaps_gt_1s": 49,
+   "max_gap_s": 258.2
+  },
+  {
+   "n": 4,
+   "device": "60Ghz_radar",
+   "files": 15,
+   "minutes": 123.9,
+   "median_dt": 0.0989999999,
+   "pts_med": 62.0,
+   "pts_p90": 67.0,
+   "static": 0.0375853928,
+   "glitch": 4.29965e-05,
+   "frame_gaps": 0.0003730309,
+   "nobj_mismatch": 0.0,
+   "x_span": 4.2269,
+   "y_span": 6.634946,
+   "clusters_med": 4.0,
+   "clusters_eq_n": 0.3064444444,
+   "clusters_lt_n": 0.408,
+   "clusters_gt_n": 0.2855555556,
+   "mv3_eq_n": 0.3177777778,
+   "mv3_lt_n": 0.3033333333,
+   "resets": 0.8666666667,
+   "pre_reset_s": 0.497,
+   "gaps_gt_1s": 15,
+   "max_gap_s": 125.2579999999
+  },
+  {
+   "n": 4,
+   "device": "77Ghz_radar",
+   "files": 15,
+   "minutes": 118.7,
+   "median_dt": 0.102,
+   "pts_med": 61.5,
+   "pts_p90": 64.0,
+   "static": 0.13176919,
+   "glitch": 5.3661e-06,
+   "frame_gaps": 0.0038893164,
+   "nobj_mismatch": 0.0,
+   "x_span": 3.168,
+   "y_span": 6.425,
+   "clusters_med": 3.0,
+   "clusters_eq_n": 0.2844444444,
+   "clusters_lt_n": 0.6095555556,
+   "clusters_gt_n": 0.106,
+   "mv3_eq_n": 0.3435555556,
+   "mv3_lt_n": 0.5517777778,
+   "resets": 0.6,
+   "pre_reset_s": 0.4820000001,
+   "gaps_gt_1s": 19,
+   "max_gap_s": 156.818
+  },
+  {
+   "n": 5,
+   "device": "60Ghz_radar",
+   "files": 8,
+   "minutes": 69.3,
+   "median_dt": 0.1005000001,
+   "pts_med": 67.0,
+   "pts_p90": 73.0,
+   "static": 0.0401497846,
+   "glitch": 1.13855e-05,
+   "frame_gaps": 0.0005368813,
+   "nobj_mismatch": 0.0,
+   "x_span": 3.816232,
+   "y_span": 6.521017,
+   "clusters_med": 4.0,
+   "clusters_eq_n": 0.2408333333,
+   "clusters_lt_n": 0.6208333333,
+   "clusters_gt_n": 0.1383333333,
+   "mv3_eq_n": 0.2683333333,
+   "mv3_lt_n": 0.4941666667,
+   "resets": 0.625,
+   "pre_reset_s": 0.472,
+   "gaps_gt_1s": 7,
+   "max_gap_s": 250.7620000001
+  },
+  {
+   "n": 5,
+   "device": "77Ghz_radar",
+   "files": 8,
+   "minutes": 66.0,
+   "median_dt": 0.102,
+   "pts_med": 64.0,
+   "pts_p90": 64.0,
+   "static": 0.1331751348,
+   "glitch": 3.06676e-05,
+   "frame_gaps": 0.0019698083,
+   "nobj_mismatch": 0.0,
+   "x_span": 2.6035,
+   "y_span": 6.1826,
+   "clusters_med": 4.0,
+   "clusters_eq_n": 0.1470833333,
+   "clusters_lt_n": 0.8266666667,
+   "clusters_gt_n": 0.02625,
+   "mv3_eq_n": 0.1779166667,
+   "mv3_lt_n": 0.7945833333,
+   "resets": 0.5,
+   "pre_reset_s": 0.133,
+   "gaps_gt_1s": 13,
+   "max_gap_s": 168.9949999999
+  }
+ ],
+ "files_neg_dt": [],
+ "frame_resets_count": {
+  "1": 245,
+  "0": 177,
+  "2": 2
+ },
+ "pre_reset_s": {
+  "median": 0.2894999999552965,
+  "max": 3.0549999999348074
+ },
+ "files_time_backwards": [],
+ "files_long_gap_gt_1s": [
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\006.csv",
+   10.087999999988824
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\011.csv",
+   42.86599999992177
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\042.csv",
+   7.166999999899417
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\045.csv",
+   53.67799999983981
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\050.csv",
+   1.7089999997988343
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\054.csv",
+   12.777999999932945
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\058.csv",
+   35.94499999983236
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\077.csv",
+   14.26299999980256
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\079.csv",
+   11.912999999942258
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\080.csv",
+   3.5609999999869615
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\084.csv",
+   386.45999999996275
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\088.csv",
+   12.479999999981374
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\091.csv",
+   44.98300000000745
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\093.csv",
+   11.918999999994412
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\097.csv",
+   61.71100000012666
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\100.csv",
+   21.070000000065193
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\101.csv",
+   9.66400000010617
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\105.csv",
+   4.497999999905005
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\106.csv",
+   67.97700000018813
+  ],
+  [
+   "room1\\1\\fixed_route\\60Ghz_radar\\107.csv",
+   13.347999999998137
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\011.csv",
+   1.0709999999962747
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\042.csv",
+   15.0
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\045.csv",
+   41.993000000016764
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\054.csv",
+   1.994999999878928
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\058.csv",
+   1.1799999999348074
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\077.csv",
+   1.5389999998733401
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\079.csv",
+   1.6999999999534339
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\084.csv",
+   1.1000000000931323
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\091.csv",
+   1.287999999942258
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\093.csv",
+   1.2839999999850988
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\097.csv",
+   1.1400000001303852
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\100.csv",
+   68.81200000015087
+  ],
+  [
+   "room1\\1\\fixed_route\\77Ghz_radar\\101.csv",
+   1.1059999999124557
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\006.csv",
+   6.047999999951571
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\011.csv",
+   31.15900000021793
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\042.csv",
+   3.716000000014901
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\045.csv",
+   3.5169999999925494
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\050.csv",
+   22.665999999968335
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\054.csv",
+   22.994000000180677
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\057.csv",
+   2.627000000094995
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\058.csv",
+   4.820000000065193
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\077.csv",
+   20.1679999998305
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\079.csv",
+   13.584999999962747
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\080.csv",
+   3.803000000072643
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\084.csv",
+   71.45299999997951
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\088.csv",
+   32.037000000011176
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\091.csv",
+   4.422000000020489
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\093.csv",
+   28.210000000195578
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\096.csv",
+   55.34499999997206
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\097.csv",
+   12.010999999940395
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\100.csv",
+   24.489999999990687
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\101.csv",
+   6.188000000081956
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\105.csv",
+   3.2450000001117587
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\106.csv",
+   29.104999999981374
+  ],
+  [
+   "room1\\1\\free_route\\60Ghz_radar\\107.csv",
+   5.710999999893829
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\006.csv",
+   1.246999999973923
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\011.csv",
+   1.290000000037253
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\016.csv",
+   1.2010000001173466
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\042.csv",
+   4.425000000046566
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\045.csv",
+   3.393000000156462
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\050.csv",
+   7.1049999999813735
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\054.csv",
+   1.406999999890104
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\079.csv",
+   1.7390000000596046
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\084.csv",
+   9.101000000024214
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\088.csv",
+   1.2689999998547137
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\100.csv",
+   69.30799999996088
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\101.csv",
+   3.694999999832362
+  ],
+  [
+   "room1\\1\\free_route\\77Ghz_radar\\107.csv",
+   51.89199999999255
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\045_046.csv",
+   5.932000000029802
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\050_084.csv",
+   2.9259999999776483
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\054_088.csv",
+   10.39199999999255
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\057_079.csv",
+   9.229999999981374
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\073_093.csv",
+   20.31000000005588
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\096_100.csv",
+   34.34099999978207
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\101_107.csv",
+   75.62599999993108
+  ],
+  [
+   "room1\\2\\fixed_route\\60Ghz_radar\\105_106.csv",
+   38.65100000007078
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\006_011.csv",
+   1.1050000002142042
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\050_084.csv",
+   40.00300000002608
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\057_079.csv",
+   2.308000000193715
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\073_093.csv",
+   1.0949999999720603
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\097_098.csv",
+   27.69800000009127
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\101_107.csv",
+   51.50799999991432
+  ],
+  [
+   "room1\\2\\fixed_route\\77Ghz_radar\\105_106.csv",
+   1.0069999999832362
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\045_046.csv",
+   73.13800000003539
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\050_084.csv",
+   40.929000000003725
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\054_088.csv",
+   15.34900000016205
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\057_079.csv",
+   6.700999999884516
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\073_093.csv",
+   25.220999999903142
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\096_100.csv",
+   163.8200000000652
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\101_107.csv",
+   5.252000000094995
+  ],
+  [
+   "room1\\2\\free_route\\60Ghz_radar\\105_106.csv",
+   43.787000000011176
+  ],
+  [
+   "room1\\2\\free_route\\77Ghz_radar\\042_080.csv",
+   2.2979999999515712
+  ],
+  [
+   "room1\\2\\free_route\\77Ghz_radar\\050_084.csv",
+   31.369999999878928
+  ],
+  [
+   "room1\\2\\free_route\\77Ghz_radar\\054_088.csv",
+   1.3880000000353903
+  ],
+  [
+   "room1\\2\\free_route\\77Ghz_radar\\073_093.csv",
+   12.597000000067055
+  ],
+  [
+   "room1\\2\\free_route\\77Ghz_radar\\101_107.csv",
+   1.047000000020489
+  ],
+  [
+   "room1\\3\\fixed_route\\60Ghz_radar\\006_011_098.csv",
+   17.47399999992922
+  ],
+  [
+   "room1\\3\\fixed_route\\60Ghz_radar\\042_045_046.csv",
+   6.593000000109896
+  ],
+  [
+   "room1\\3\\fixed_route\\60Ghz_radar\\057_079_088.csv",
+   7.3109999999869615
+  ],
+  [
+   "room1\\3\\fixed_route\\60Ghz_radar\\073_084_093.csv",
+   5.59900000016205
+  ],
+  [
+   "room1\\3\\fixed_route\\60Ghz_radar\\077_080_099.csv",
+   22.18100000009872
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\006_011_098.csv",
+   2.1799999999348074
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\042_045_046.csv",
+   25.891000000061467
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\057_079_088.csv",
+   74.48100000014529
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\073_084_093.csv",
+   5.603000000119209
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\077_080_099.csv",
+   23.212999999988824
+  ],
+  [
+   "room1\\3\\fixed_route\\77Ghz_radar\\101_105_107.csv",
+   1.793999999994412
+  ],
+  [
+   "room1\\3\\free_route\\60Ghz_radar\\006_011_098.csv",
+   94.32400000002235
+  ],
+  [
+   "room1\\3\\free_route\\60Ghz_radar\\042_045_046.csv",
+   2.497999999905005
+  ],
+  [
+   "room1\\3\\free_route\\60Ghz_radar\\073_084_093.csv",
+   70.98600000003353
+  ],
+  [
+   "room1\\3\\free_route\\60Ghz_radar\\077_080_099.csv",
+   6.638999999966472
+  ],
+  [
+   "room1\\3\\free_route\\77Ghz_radar\\006_011_098.csv",
+   1.2529999997932464
+  ],
+  [
+   "room1\\3\\free_route\\77Ghz_radar\\042_045_046.csv",
+   2.9080000000540167
+  ],
+  [
+   "room1\\3\\free_route\\77Ghz_radar\\073_084_093.csv",
+   1.5130000000353903
+  ],
+  [
+   "room1\\3\\free_route\\77Ghz_radar\\077_080_099.csv",
+   45.01399999996647
+  ],
+  [
+   "room1\\4\\fixed_route\\60Ghz_radar\\042_050_084_093.csv",
+   51.35800000000745
+  ],
+  [
+   "room1\\4\\fixed_route\\60Ghz_radar\\054_077_080_088.csv",
+   3.6950000000651926
+  ],
+  [
+   "room1\\4\\fixed_route\\60Ghz_radar\\101_105_106_107.csv",
+   31.087999999988824
+  ],
+  [
+   "room1\\4\\fixed_route\\77Ghz_radar\\042_050_084_093.csv",
+   1.1890000000130385
+  ],
+  [
+   "room1\\4\\fixed_route\\77Ghz_radar\\101_105_106_107.csv",
+   16.12099999981001
+  ],
+  [
+   "room1\\4\\free_route\\60Ghz_radar\\006_011_045_046.csv",
+   77.32200000016019
+  ],
+  [
+   "room1\\4\\free_route\\60Ghz_radar\\042_050_084_093.csv",
+   18.321999999927357
+  ],
+  [
+   "room1\\4\\free_route\\60Ghz_radar\\054_077_080_088.csv",
+   124.93999999994412
+  ],
+  [
+   "room1\\4\\free_route\\77Ghz_radar\\006_011_045_046.csv",
+   6.307000000029802
+  ],
+  [
+   "room1\\4\\free_route\\77Ghz_radar\\042_050_084_093.csv",
+   1.2489999998360872
+  ],
+  [
+   "room1\\5\\fixed_route\\60Ghz_radar\\042_050_084_087_093.csv",
+   10.381000000052154
+  ],
+  [
+   "room1\\5\\fixed_route\\77Ghz_radar\\006_011_045_046_080.csv",
+   2.7679999999236315
+  ],
+  [
+   "room1\\5\\free_route\\60Ghz_radar\\006_011_045_046_080.csv",
+   152.70799999986775
+  ],
+  [
+   "room1\\5\\free_route\\60Ghz_radar\\042_050_084_087_093.csv",
+   25.690999999875203
+  ],
+  [
+   "room1\\5\\free_route\\77Ghz_radar\\006_011_045_046_080.csv",
+   8.106999999843538
+  ],
+  [
+   "room1\\5\\free_route\\77Ghz_radar\\042_050_084_087_093.csv",
+   3.4820000000763685
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\001.csv",
+   27.033000000054017
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\002.csv",
+   21.989999999990687
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\008.csv",
+   17.22799999988638
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\010.csv",
+   4.925000000046566
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\011.csv",
+   5.844000000040978
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\012.csv",
+   1.9100000001490116
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\013.csv",
+   1.4299999999348074
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\015.csv",
+   14.900000000139698
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\022.csv",
+   17.694999999832362
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\023.csv",
+   21.912000000011176
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\027.csv",
+   90.2980000001844
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\033.csv",
+   8.667000000132248
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\039.csv",
+   6.802000000141561
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\042.csv",
+   7.0089999998454005
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\045.csv",
+   10.671000000089407
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\061.csv",
+   10.949000000022352
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\064.csv",
+   8.799000000115484
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\075.csv",
+   95.29099999996834
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\076.csv",
+   9.751999999862164
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\078.csv",
+   8.658999999985099
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\085.csv",
+   97.85600000014529
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\089.csv",
+   4.844000000040978
+  ],
+  [
+   "room2\\1\\fixed_route\\60Ghz_radar\\094.csv",
+   8.418999999994412
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\001.csv",
+   58.70600000000559
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\002.csv",
+   2.387000000104308
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\008.csv",
+   69.30300000007264
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\010.csv",
+   68.9000000001397
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\011.csv",
+   14.62899999995716
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\012.csv",
+   12.60300000011921
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\013.csv",
+   81.61299999989569
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\015.csv",
+   7.266999999992549
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\022.csv",
+   12.216000000014901
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\023.csv",
+   4.611000000033528
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\027.csv",
+   10.10800000000745
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\028.csv",
+   42.31499999994412
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\033.csv",
+   4.0
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\038.csv",
+   21.75399999995716
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\039.csv",
+   5.5179999999236315
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\042.csv",
+   2.3859999999403954
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\045.csv",
+   9.863000000128523
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\046.csv",
+   2.796000000089407
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\061.csv",
+   90.19200000003912
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\065.csv",
+   17.773999999975786
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\075.csv",
+   5.793999999994412
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\076.csv",
+   1.285999999847263
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\077.csv",
+   17.9570000001695
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\078.csv",
+   5.347000000067055
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\079.csv",
+   32.70699999993667
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\085.csv",
+   13.697999999858439
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\089.csv",
+   52.86100000003353
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\090.csv",
+   17.905999999959022
+  ],
+  [
+   "room2\\1\\fixed_route\\77Ghz_radar\\093.csv",
+   38.21099999989383
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\001.csv",
+   16.070000000065193
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\002.csv",
+   4.378000000026077
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\008.csv",
+   11.031999999890104
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\010.csv",
+   7.859000000171363
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\011.csv",
+   43.459000000031665
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\012.csv",
+   80.44999999995343
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\015.csv",
+   43.81600000010803
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\022.csv",
+   41.949999999953434
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\027.csv",
+   13.501999999862164
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\028.csv",
+   7.622000000206754
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\042.csv",
+   21.688000000081956
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\045.csv",
+   6.609999999869615
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\046.csv",
+   7.128000000026077
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\061.csv",
+   19.94399999990128
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\064.csv",
+   4.395999999949709
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\065.csv",
+   4.733000000007451
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\075.csv",
+   5.298999999882653
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\076.csv",
+   5.127999999793246
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\077.csv",
+   8.287000000011176
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\079.csv",
+   71.44100000010803
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\089.csv",
+   36.03099999995902
+  ],
+  [
+   "room2\\1\\free_route\\60Ghz_radar\\093.csv",
+   6.638999999966472
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\001.csv",
+   5.979000000050291
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\002.csv",
+   38.12100000004284
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\008.csv",
+   95.40500000002794
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\010.csv",
+   3.6029999998863786
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\011.csv",
+   31.2839999999851
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\012.csv",
+   68.50300000002608
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\013.csv",
+   6.402999999932945
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\022.csv",
+   21.804000000003725
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\027.csv",
+   39.067000000039116
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\028.csv",
+   2.3929999999236315
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\038.csv",
+   10.300999999977648
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\039.csv",
+   12.286000000080094
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\042.csv",
+   11.034999999916181
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\045.csv",
+   123.59000000008382
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\046.csv",
+   7.035999999847263
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\061.csv",
+   9.4179999998305
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\064.csv",
+   12.288000000175089
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\065.csv",
+   35.3410000000149
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\075.csv",
+   8.493000000016764
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\076.csv",
+   19.705000000074506
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\077.csv",
+   18.442999999970198
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\078.csv",
+   47.998000000137836
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\079.csv",
+   85.69799999985844
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\089.csv",
+   2.503000000026077
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\090.csv",
+   18.59000000008382
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\093.csv",
+   4.899999999906868
+  ],
+  [
+   "room2\\1\\free_route\\77Ghz_radar\\094.csv",
+   24.18900000001304
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\002_064.csv",
+   9.883000000147149
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\010_012.csv",
+   27.699999999953434
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\015_075.csv",
+   26.929000000003725
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\018_019.csv",
+   180.56500000017695
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\022_027.csv",
+   14.570999999996275
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\023_001.csv",
+   4.993999999947846
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\038_039.csv",
+   4.241999999852851
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\043_044.csv",
+   8.790999999968335
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\045_090.csv",
+   41.21999999997206
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\046_065.csv",
+   79.19500000006519
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\060_094.csv",
+   63.717000000178814
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\071_091.csv",
+   8.505000000121072
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\076_008.csv",
+   12.216000000014901
+  ],
+  [
+   "room2\\2\\fixed_route\\60Ghz_radar\\077_078.csv",
+   5.618999999947846
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\002_064.csv",
+   9.209000000031665
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\010_012.csv",
+   8.505000000121072
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\011_030.csv",
+   79.50900000007823
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\013_089.csv",
+   54.41800000006333
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\015_075.csv",
+   7.794999999925494
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\018_019.csv",
+   120.89199999999255
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\022_027.csv",
+   6.300999999977648
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\023_001.csv",
+   74.20299999997951
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\038_039.csv",
+   3.993000000016764
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\042_093.csv",
+   48.37999999988824
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\043_044.csv",
+   2.9070000001229346
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\045_090.csv",
+   5.291999999899417
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\046_065.csv",
+   20.63800000003539
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\060_094.csv",
+   7.094000000040978
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\071_091.csv",
+   35.096999999834225
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\076_008.csv",
+   5.006000000052154
+  ],
+  [
+   "room2\\2\\fixed_route\\77Ghz_radar\\077_078.csv",
+   36.55099999997765
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\002_064.csv",
+   6.418999999994412
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\010_012.csv",
+   9.02599999983795
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\011_030.csv",
+   6.427000000141561
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\015_075.csv",
+   5.658999999985099
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\018_019.csv",
+   84.85100000002421
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\022_027.csv",
+   48.26000000000931
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\023_001.csv",
+   3.5820000001695007
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\038_039.csv",
+   15.692999999970198
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\042_093.csv",
+   7.032000000122935
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\071_091.csv",
+   83.89299999992363
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\076_008.csv",
+   7.918999999994412
+  ],
+  [
+   "room2\\2\\free_route\\60Ghz_radar\\077_078.csv",
+   1.0009999999310821
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\002_064.csv",
+   59.618000000016764
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\010_012.csv",
+   5.231000000145286
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\011_030.csv",
+   21.101000000024214
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\013_089.csv",
+   114.17999999993481
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\015_075.csv",
+   22.861000000033528
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\018_019.csv",
+   89.20900000003166
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\022_027.csv",
+   11.067000000039116
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\023_001.csv",
+   6.103000000119209
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\038_039.csv",
+   3.1119999999646097
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\042_093.csv",
+   86.40500000002794
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\043_044.csv",
+   3.5989999999292195
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\045_090.csv",
+   3.4149999998044223
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\046_065.csv",
+   117.59400000004098
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\060_094.csv",
+   12.830000000074506
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\071_091.csv",
+   1.906999999890104
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\076_008.csv",
+   61.59400000004098
+  ],
+  [
+   "room2\\2\\free_route\\77Ghz_radar\\077_078.csv",
+   1.796000000089407
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\009_010_012.csv",
+   7.222999999998137
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\011_013_014.csv",
+   6.129999999888241
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\022_027_083.csv",
+   17.424999999813735
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\023_001_002.csv",
+   37.44800000009127
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\036_042_092.csv",
+   44.945999999996275
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\060_093_094.csv",
+   67.1050000002142
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\076_008_075.csv",
+   7.281999999890104
+  ],
+  [
+   "room2\\3\\fixed_route\\60Ghz_radar\\077_078_090.csv",
+   180.33299999986775
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\009_010_012.csv",
+   28.208000000100583
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\011_013_014.csv",
+   20.993999999947846
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\022_027_083.csv",
+   13.800999999977648
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\023_001_002.csv",
+   2.6880000000819564
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\036_042_092.csv",
+   4.952999999979511
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\038_039_091.csv",
+   155.69100000010803
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\060_093_094.csv",
+   18.295000000158325
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\076_008_075.csv",
+   9.90100000007078
+  ],
+  [
+   "room2\\3\\fixed_route\\77Ghz_radar\\077_078_090.csv",
+   258.19999999995343
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\009_010_012.csv",
+   10.517999999923632
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\011_013_014.csv",
+   70.00900000007823
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\022_027_083.csv",
+   5.508000000147149
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\023_001_002.csv",
+   5.654999999795109
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\036_042_092.csv",
+   27.570000000065193
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\038_039_091.csv",
+   115.18300000019372
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\060_093_094.csv",
+   70.14299999992363
+  ],
+  [
+   "room2\\3\\free_route\\60Ghz_radar\\076_008_075.csv",
+   67.51900000008754
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\009_010_012.csv",
+   93.31300000008196
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\011_013_014.csv",
+   25.691000000108033
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\022_027_083.csv",
+   58.403000000165775
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\023_001_002.csv",
+   55.09199999994598
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\036_042_092.csv",
+   4.087000000057742
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\038_039_091.csv",
+   6.791999999899417
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\060_093_094.csv",
+   9.811999999918044
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\076_008_075.csv",
+   73.01500000013039
+  ],
+  [
+   "room2\\3\\free_route\\77Ghz_radar\\077_078_090.csv",
+   51.80899999989197
+  ],
+  [
+   "room2\\4\\fixed_route\\60Ghz_radar\\010_012_015_076.csv",
+   17.171000000089407
+  ],
+  [
+   "room2\\4\\fixed_route\\60Ghz_radar\\011_013_014_083.csv",
+   18.188000000081956
+  ],
+  [
+   "room2\\4\\fixed_route\\60Ghz_radar\\042_077_078_093.csv",
+   26.05600000009872
+  ],
+  [
+   "room2\\4\\fixed_route\\60Ghz_radar\\043_044_090_094.csv",
+   29.488000000128523
+  ],
+  [
+   "room2\\4\\fixed_route\\77Ghz_radar\\010_012_015_076.csv",
+   27.39599999994971
+  ],
+  [
+   "room2\\4\\fixed_route\\77Ghz_radar\\011_013_014_083.csv",
+   6.623000000137836
+  ],
+  [
+   "room2\\4\\fixed_route\\77Ghz_radar\\042_077_078_093.csv",
+   6.003000000026077
+  ],
+  [
+   "room2\\4\\fixed_route\\77Ghz_radar\\043_044_090_094.csv",
+   5.584000000031665
+  ],
+  [
+   "room2\\4\\free_route\\60Ghz_radar\\010_012_015_076.csv",
+   10.981000000145286
+  ],
+  [
+   "room2\\4\\free_route\\60Ghz_radar\\011_013_014_083.csv",
+   79.2139999999199
+  ],
+  [
+   "room2\\4\\free_route\\60Ghz_radar\\042_077_078_093.csv",
+   22.601000000024214
+  ],
+  [
+   "room2\\4\\free_route\\60Ghz_radar\\043_044_090_094.csv",
+   125.25799999991432
+  ],
+  [
+   "room2\\4\\free_route\\77Ghz_radar\\010_012_015_076.csv",
+   68.5999999998603
+  ],
+  [
+   "room2\\4\\free_route\\77Ghz_radar\\011_013_014_083.csv",
+   156.8179999999702
+  ],
+  [
+   "room2\\4\\free_route\\77Ghz_radar\\042_077_078_093.csv",
+   57.67200000002049
+  ],
+  [
+   "room2\\4\\free_route\\77Ghz_radar\\043_044_090_094.csv",
+   15.793999999994412
+  ],
+  [
+   "room2\\5\\fixed_route\\60Ghz_radar\\009_010_012_014_015.csv",
+   22.682999999960884
+  ],
+  [
+   "room2\\5\\fixed_route\\60Ghz_radar\\026_036_042_092_093.csv",
+   9.47800000011921
+  ],
+  [
+   "room2\\5\\fixed_route\\77Ghz_radar\\009_010_012_014_015.csv",
+   4.287000000011176
+  ],
+  [
+   "room2\\5\\fixed_route\\77Ghz_radar\\026_036_042_092_093.csv",
+   168.99499999987893
+  ],
+  [
+   "room2\\5\\free_route\\60Ghz_radar\\009_010_012_014_015.csv",
+   40.58499999996275
+  ],
+  [
+   "room2\\5\\free_route\\60Ghz_radar\\026_036_042_092_093.csv",
+   250.7620000001043
+  ],
+  [
+   "room2\\5\\free_route\\77Ghz_radar\\009_010_012_014_015.csv",
+   99.09199999994598
+  ],
+  [
+   "room2\\5\\free_route\\77Ghz_radar\\026_036_042_092_093.csv",
+   20.012000000104308
+  ]
+ ],
+ "n_gaps_gt_1s_total": 478
+}
