@@ -36,6 +36,8 @@ REPAIR_WINDOWS = 3
 EMA = 0.7
 SHARED_MAX = 0.3
 SCALE = 16.0
+GALLERY = 10          # paper-comparable setting: pick among 10 people, the true ones plus random others
+GALLERY_DRAWS = 20
 CHUNK_S = 30.0
 MIN_CHUNK_WINDOWS = 3
 
@@ -70,6 +72,27 @@ def scene_modes(track_ids, win, logp, T, true_set, mode_flags, n):
         units.append(w[start:])
     units = sorted(units, key=len, reverse=True)[:n]
     return units
+
+
+def gallery_hit(C, known_idx, n_classes, one_to_one, rng, size=GALLERY, draws=GALLERY_DRAWS):
+    """Set recall when the model only chooses among `size` people: the scene's true (known) people
+    plus random others. C: (units, classes) mean log-probabilities. Averaged over random galleries.
+    Chance = len(known)/size. one_to_one: Hungarian over the gallery, else per-track argmax."""
+    known_idx = np.array(sorted(known_idx))
+    if len(known_idx) == 0 or len(C) == 0 or len(known_idx) > size:
+        return np.nan
+    others = np.setdiff1d(np.arange(n_classes), known_idx)
+    hits = []
+    for _ in range(draws):
+        gal = np.concatenate([known_idx, rng.choice(others, size - len(known_idx), replace=False)])
+        sub = C[:, gal]
+        if one_to_one:
+            ri, ci = linear_sum_assignment(-sub)
+            pick = {gal[j] for j in ci}
+        else:
+            pick = {gal[j] for j in sub.argmax(1)}
+        hits.append(len(pick & set(known_idx.tolist())) / len(known_idx))
+    return float(np.mean(hits))
 
 
 def main():
@@ -134,6 +157,7 @@ def main():
                 if mode == "track":
                     units = sorted([np.where(win[ws, 0] == k)[0] for k in tracks], key=len, reverse=True)[:n]
                     ids = [classes[int(lp[u].mean(0).argmax())] for u in units]
+                    C = np.stack([lp[u].mean(0) for u in units]) if units else np.zeros((0, len(classes)))
                 else:
                     units = scene_modes(tracks, win[ws], lp, T, true_set, flags, n)
                     if units:
@@ -144,11 +168,16 @@ def main():
                             ids[i_] = classes[j_]
                     else:
                         ids = []
+                        C = np.zeros((0, len(classes)))
                 pred = np.full(len(ws), -2)
                 for u, pid in zip(units, ids):
                     pred[u] = pid
                 r["set_hit"] = len(known & set(ids)) / max(len(known), 1) if known else np.nan
                 r["coverage"] = float((pred != -2).mean())
+                kidx = [cidx[c] for c in known]
+                r["set_hit_g10"] = gallery_hit(C, kidx, len(classes), mode != "track",
+                                               np.random.default_rng(int(key) % (2 ** 31)))
+                r["chance_g10"] = len(known) / GALLERY
             used = pred != -2
             r["win_hit"] = float(np.isin(pred[used], list(true_set)).mean()) if used.any() else np.nan
             if kind == 1:
@@ -162,7 +191,7 @@ def main():
     # short summary
     import pandas as pd
     df = pd.DataFrame(rows)
-    print(df.groupby(["kind", "n", "mode"])[["set_hit", "win_hit", "win_acc"]].mean().round(3).to_string())
+    print(df.groupby(["kind", "n", "mode"])[["set_hit", "set_hit_g10", "chance_g10", "win_hit", "win_acc"]].mean().round(3).to_string())
     print("->", out)
 
 
