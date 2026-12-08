@@ -180,10 +180,12 @@ if aborted:
     acc, auroc = evaluate()
     log[-1].update(val_acc=acc, val_auroc=auroc)
 last = {m.split(":")[0] for e, m in notes if e >= len(log) - 3}
-verdict = ("stalled" if "STALLED" in last or log[-1]["val_acc"] < max(0.08, 4 * chance) else
+verdict = ("short" if len(log) <= A.stall_epoch and not aborted else
+           "stalled" if "STALLED" in last or log[-1]["val_acc"] < max(0.08, 4 * chance) else
            "overfit" if "OVERFIT" in last or log[-1]["train_acc"] - log[-1]["val_acc"] > 0.35 else
            "underfit" if "UNDERFIT" in last else "healthy")
-advice = dict(healthy="train and val agree and val is well above chance",
+advice = dict(short=f"only {len(log)} epochs ran (need > {A.stall_epoch} to judge); not a real verdict, run the full 20",
+              healthy="train and val agree and val is well above chance",
               stalled="optimisation stuck: try --margin-warmup 4, a lower --lr, or --loss softmax/cosface",
               overfit="val lags far behind train: more augmentation / dropout / weight decay, fewer epochs, track-level averaging",
               underfit="train acc stays low: lr too low, model too small, or augmentation too strong")
