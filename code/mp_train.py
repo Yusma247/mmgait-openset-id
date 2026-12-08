@@ -1,0 +1,204 @@
+"""Train the identity model for the multi-person pipeline: GaitNet + ArcFace on all
+single-person people of one radar band, using the tracker's person-frames
+(prepared_pg_tracks_full.npz, kind 0, split train). Validation = the last 15% of every
+recording (split val), never used for training.
+
+Writes results/runs_mp/model_<band>_v<variant>_s<seed>.pt  (+ .json with val metrics)
+GPU strongly recommended (Colab); --max-batches makes a quick CPU smoke test possible.
+"""
+import argparse, json, os, time
+
+import numpy as np
+import torch
+
+import calib
+import mp_data as M
+import paths
+from model import ArcFace, ARCHS, build_net
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
+ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar"], required=True)
+ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3], required=True)
+ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--epochs", type=int, default=20)
+ap.add_argument("--batch", type=int, default=64)
+ap.add_argument("--lr", type=float, default=2e-3)
+ap.add_argument("--emb", type=int, default=128)
+ap.add_argument("--arch", choices=ARCHS, default="pointnet-tcn")
+ap.add_argument("--margin-warmup", type=float, default=0.0,
+                help="ramp the ArcFace margin from 0 to its full value over this many epochs (0 = off)")
+ap.add_argument("--loss", choices=["arcface", "cosface", "softmax"], default="arcface",
+                help="arcface = angular margin 0.25; cosface = cosine margin 0.2; softmax = cosine classifier, no margin")
+ap.add_argument("--val-subset", type=int, default=400, help="windows used for the cheap per-epoch validation")
+ap.add_argument("--stall-epoch", type=int, default=8, help="from this epoch on, val acc < 0.08 counts as STALLED")
+ap.add_argument("--abort-on-stall", action="store_true", help="stop the run (and save it, verdict=stalled) when STALLED")
+ap.add_argument("--hold-room", choices=["room1", "room2"], default=None,
+                help="cross-room test: hold out the recordings, in this room, of the people recorded in "
+                     "BOTH rooms from training/validation and test on them at the end")
+ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (smoke tests)")
+ap.add_argument("--out", default=str(paths.RUNS_MP))
+A = ap.parse_args()
+
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}")
+torch.manual_seed(A.seed); np.random.seed(A.seed)
+dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+os.makedirs(A.out, exist_ok=True)
+print(f"[mp_train {tag}] device {dev}", flush=True)
+
+T = M.load(paths.require(A.tracks, "prepared_pg_tracks_full.npz (run mp_scenes.py)"))
+is_band = T["trk_band"] == A.band
+tr_tracks = np.where(is_band & (T["trk_kind"] == 0) & (T["trk_split"] == 0))[0]
+va_tracks = np.where(is_band & (T["trk_kind"] == 0) & (T["trk_split"] == 1))[0]
+cross_tracks = np.zeros(0, np.int64)
+if A.hold_room:
+    rm = np.array([str(x) for x in T["scene_room"]])[T["trk_scene"]]
+    k_all = np.where(is_band & (T["trk_kind"] == 0))[0]
+    lab_all = T["trk_label"]
+    shared = sorted(set(lab_all[k_all][rm[k_all] == "room1"].tolist()) & set(lab_all[k_all][rm[k_all] == "room2"].tolist()))
+    cross_tracks = k_all[(rm[k_all] == A.hold_room) & np.isin(lab_all[k_all], shared)]
+    tr_tracks = np.setdiff1d(tr_tracks, cross_tracks); va_tracks = np.setdiff1d(va_tracks, cross_tracks)
+    print(f"[mp_train {tag}] cross-room: {len(shared)} people recorded in both rooms; their {A.hold_room} "
+          f"recordings ({len(cross_tracks)} tracks) are held out of training", flush=True)
+classes = sorted(set(T["trk_label"][tr_tracks].tolist()))
+cmap = {c: i for i, c in enumerate(classes)}
+tr_win = M.build_windows(T, tr_tracks)
+va_win = M.build_windows(T, va_tracks, step=M.NSTEPS)
+va_win = va_win[np.isin(T["trk_label"][va_win[:, 0]], classes)]
+y_tr = np.array([cmap[v] for v in M.window_labels(T, tr_win)])
+y_va_ = np.array([cmap[v] for v in M.window_labels(T, va_win)])
+cr_win = M.build_windows(T, cross_tracks, step=M.NSTEPS) if len(cross_tracks) else np.zeros((0, 2), np.int64)
+cr_win = cr_win[np.isin(T["trk_label"][cr_win[:, 0]], classes)]
+y_cr = np.array([cmap[v] for v in M.window_labels(T, cr_win)])
+print(f"[mp_train {tag}] {len(classes)} people, {len(tr_win)} train / {len(va_win)} val"
+      + (f" / {len(cr_win)} cross-room windows" if A.hold_room else " windows"), flush=True)
+
+# only the single-person frames are needed here; they come first in the file
+k0 = np.where(T["trk_kind"] == 0)[0]
+assert (np.diff(k0) == 1).all() and k0[0] == 0, "expected single-person tracks first"
+end = int(T["trk_off"][k0[-1] + 1])
+F = M.Frames(dict(X=T["X"][:end], cnt=T["cnt"][:end]), dev)
+gen = torch.Generator(device=dev); gen.manual_seed(A.seed)
+net = build_net(A.arch, emb_dim=A.emb, cin=M.CHANNELS[A.variant]).to(dev)
+head = ArcFace(A.emb, len(classes)).to(dev)
+if A.loss == "softmax":
+    head.margin = 0.0
+elif A.loss == "cosface":
+    head.mode, head.margin = "cos", 0.2
+base_margin = head.margin
+params = list(net.parameters()) + list(head.parameters())
+opt = torch.optim.AdamW(params, lr=A.lr, weight_decay=1e-4)
+nb = len(tr_win) // A.batch
+if A.max_batches:
+    nb = min(nb, A.max_batches)
+sched = torch.optim.lr_scheduler.OneCycleLR(opt, A.lr, epochs=A.epochs, steps_per_epoch=max(nb, 1))
+y_tr_t = torch.as_tensor(y_tr, device=dev)
+
+
+@torch.no_grad()
+def embed(win, bs=256):
+    net.eval()
+    out = []
+    for i in range(0, len(win), bs):
+        x, c = F.gather(win[i:i + bs, 1])
+        out.append(net(M.prepare(x, c, A.variant, train=False)).cpu())
+    return torch.cat(out).numpy() if out else np.zeros((0, A.emb), np.float32)
+
+
+def evaluate(win=None, y=None):
+    win = va_win if win is None else win
+    y_va = y_va_ if y is None else y
+    z = embed(win)
+    W = torch.nn.functional.normalize(head.W.detach().cpu(), dim=1).numpy()
+    cos = z @ W.T
+    acc = float((cos.argmax(1) == y_va).mean())
+    gen_s = cos[np.arange(len(y_va)), y_va]
+    mask = np.ones_like(cos, bool); mask[np.arange(len(y_va)), y_va] = False
+    return acc, float(calib.auroc(gen_s, cos[mask]))
+
+
+@torch.no_grad()
+def quick_eval():
+    """Cheap per-epoch check on a fixed subset of the validation windows: accuracy and
+    ||mean embedding|| (close to 1 = every window gets nearly the same embedding = collapse)."""
+    z = embed(va_win[vsub])
+    W = torch.nn.functional.normalize(head.W.detach().cpu(), dim=1).numpy()
+    return float(((z @ W.T).argmax(1) == y_va_[vsub]).mean()), float(np.linalg.norm(z.mean(0)))
+
+
+vsub = np.random.default_rng(0).choice(len(va_win), min(A.val_subset, len(va_win)), replace=False)
+chance = 1.0 / len(classes)
+log, notes, best_val, since_best, aborted = [], [], 0.0, 0, False
+for ep in range(A.epochs):
+    net.train(); head.train()
+    perm = np.random.permutation(len(tr_win))
+    t0 = time.time(); tot = corr = seen = 0; gn = 0.0
+    for b in range(nb):
+        sel = perm[b * A.batch:(b + 1) * A.batch]
+        x, c = F.gather(tr_win[sel, 1])
+        inp = M.prepare(x, c, A.variant, train=True, gen=gen)
+        if A.margin_warmup > 0:
+            head.margin = base_margin * min(1.0, (ep * nb + b + 1) / (A.margin_warmup * nb))
+        z = net(inp)
+        loss = head(z, y_tr_t[sel])
+        opt.zero_grad(); loss.backward()
+        gn += float(torch.nn.utils.clip_grad_norm_(params, 1.0))
+        opt.step(); sched.step()
+        tot += loss.item()
+        with torch.no_grad():
+            corr += int((head.cosine(z).argmax(1) == y_tr_t[sel]).sum()); seen += len(sel)
+    tr_acc = corr / max(seen, 1)
+    q_acc, collapse = quick_eval()
+    full = ep % 5 == 4 or ep == A.epochs - 1
+    acc, auroc = evaluate() if full else (float("nan"),) * 2
+    since_best = 0 if q_acc > best_val + 0.03 else since_best + 1
+    best_val = max(best_val, q_acc)
+    msgs = []
+    if ep == 4 and q_acc < 0.06:
+        msgs.append(f"SLOW START: val {q_acc:.2f} at epoch 4 (healthy runs are >= 0.2); may stall")
+    if ep >= A.stall_epoch and q_acc < max(0.08, 4 * chance):
+        msgs.append(f"STALLED: val {q_acc:.2f} is near chance ({chance:.2f}) at epoch {ep}, train {tr_acc:.2f}"
+                    + (f", embeddings collapsed (|mean z|={collapse:.2f})" if collapse > 0.9 else ""))
+    if ep >= 5 and tr_acc - q_acc > 0.35 and since_best >= 3:
+        msgs.append(f"OVERFIT: train {tr_acc:.2f} vs val {q_acc:.2f}, val has not improved for {since_best} epochs")
+    if ep >= A.epochs // 2 and tr_acc < 0.3:
+        msgs.append(f"UNDERFIT: train acc only {tr_acc:.2f} in the second half of training")
+    notes += [(ep, m) for m in msgs]
+    log.append(dict(epoch=ep, loss=tot / max(nb, 1), train_acc=tr_acc, val_acc=acc if full else q_acc,
+                    val_auroc=auroc, val_subset_acc=q_acc, collapse=collapse, grad=gn / max(nb, 1),
+                    secs=time.time() - t0))
+    print(f"[mp_train {tag}] ep{ep:02d} loss {tot/max(nb,1):.3f} | train {tr_acc:.2f} val {q_acc:.2f} "
+          f"gap {tr_acc - q_acc:+.2f} | |mean z| {collapse:.2f} grad {gn/max(nb,1):.2f} | "
+          + (f"FULL val_acc {acc:.3f} auroc {auroc:.3f} | " if full else "") + f"({time.time()-t0:.0f}s)", flush=True)
+    for m in msgs:
+        print(f"[mp_train {tag}]   !! {m}", flush=True)
+    if A.abort_on_stall and any(m.startswith("STALLED") for m in msgs):
+        aborted = True
+        print(f"[mp_train {tag}] aborting: stalled", flush=True)
+        break
+if aborted:
+    acc, auroc = evaluate()
+    log[-1].update(val_acc=acc, val_auroc=auroc)
+last = {m.split(":")[0] for e, m in notes if e >= len(log) - 3}
+verdict = ("stalled" if "STALLED" in last or log[-1]["val_acc"] < max(0.08, 4 * chance) else
+           "overfit" if "OVERFIT" in last or log[-1]["train_acc"] - log[-1]["val_acc"] > 0.35 else
+           "underfit" if "UNDERFIT" in last else "healthy")
+advice = dict(healthy="train and val agree and val is well above chance",
+              stalled="optimisation stuck: try --margin-warmup 4, a lower --lr, or --loss softmax/cosface",
+              overfit="val lags far behind train: more augmentation / dropout / weight decay, fewer epochs, track-level averaging",
+              underfit="train acc stays low: lr too low, model too small, or augmentation too strong")
+print(f"[mp_train {tag}] VERDICT: {verdict.upper()} - {advice[verdict]}", flush=True)
+
+cross = dict(zip(("cross_acc", "cross_auroc"), evaluate(cr_win, y_cr))) if len(cr_win) else {}
+if cross:
+    print(f"[mp_train {tag}] cross-room ({A.hold_room} held out): acc {cross['cross_acc']:.3f} auroc {cross['cross_auroc']:.3f} "
+          f"on {len(cr_win)} windows (same-recording val acc {log[-1]['val_acc']:.3f})", flush=True)
+res = dict(band=A.band, variant=A.variant, seed=A.seed, arch=A.arch,
+           n_params=sum(p.numel() for p in net.parameters()), classes=classes, n_train=len(tr_win),
+           n_val=len(va_win), val_acc=log[-1]["val_acc"], val_auroc=log[-1]["val_auroc"],
+           log=log, args=vars(A), n_cross=len(cr_win), verdict=verdict, aborted=aborted, **cross)
+torch.save(dict(net=net.cpu().state_dict(), W=head.W.detach().cpu(), classes=classes,
+                variant=A.variant, cin=M.CHANNELS[A.variant], emb=A.emb, arch=A.arch, band=A.band, seed=A.seed),
+           os.path.join(A.out, f"model_{tag}.pt"))
+json.dump(res, open(os.path.join(A.out, f"model_{tag}.json"), "w"), indent=1)
+print(f"[mp_train {tag}] done: val_acc {res['val_acc']:.3f} val_auroc {res['val_auroc']:.3f}", flush=True)
