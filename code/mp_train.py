@@ -36,11 +36,13 @@ ap.add_argument("--abort-on-stall", action="store_true", help="stop the run (and
 ap.add_argument("--hold-room", choices=["room1", "room2"], default=None,
                 help="cross-room test: hold out the recordings, in this room, of the people recorded in "
                      "BOTH rooms from training/validation and test on them at the end")
+ap.add_argument("--exclude-people", type=int, default=0,
+                help="leave K people out of training entirely (strangers for mp_open.py's unknown-person test)")
 ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (smoke tests)")
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "")
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -60,6 +62,12 @@ if A.hold_room:
     tr_tracks = np.setdiff1d(tr_tracks, cross_tracks); va_tracks = np.setdiff1d(va_tracks, cross_tracks)
     print(f"[mp_train {tag}] cross-room: {len(shared)} people recorded in both rooms; their {A.hold_room} "
           f"recordings ({len(cross_tracks)} tracks) are held out of training", flush=True)
+if A.exclude_people:
+    _people = sorted(set(T["trk_label"][tr_tracks].tolist()))
+    _gone = set(np.random.default_rng(123).choice(_people, A.exclude_people, replace=False).tolist())
+    tr_tracks = tr_tracks[~np.isin(T["trk_label"][tr_tracks], list(_gone))]
+    va_tracks = va_tracks[~np.isin(T["trk_label"][va_tracks], list(_gone))]
+    print(f"[mp_train {tag}] {len(_gone)} people left out of training (strangers): {sorted(_gone)}", flush=True)
 classes = sorted(set(T["trk_label"][tr_tracks].tolist()))
 cmap = {c: i for i, c in enumerate(classes)}
 tr_win = M.build_windows(T, tr_tracks)
