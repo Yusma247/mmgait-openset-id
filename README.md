@@ -84,6 +84,77 @@ mean+max pool over time → 128-d L2-normalised embedding → ArcFace (scale 16,
 the known subjects only. Full architecture in [model.py](code/model.py), full calibration methods
 in [calib.py](code/calib.py).
 
+## Multi-person extension: naming each person in a crowded room
+
+The second part of the project asks a harder question. With **one radar and several people
+walking at once**, can a network trained only on *single-person* recordings track each person
+and say who they are? It uses the people-gait dataset (Meng et al., AAAI 2020: 48 volunteers,
+77 GHz and 60 GHz radars, 10 frames per second).
+
+Pipeline: raw radar CSV -> clustering and Kalman tracker (one track per person) -> 3 s windows
+(30 frames) of each track -> gait embedding network -> ArcFace identity head -> a name per track.
+
+**How to read every animation below.** The horizontal axis is x, sideways position in metres.
+The vertical axis is range y, the distance from the radar in metres. The radar is the triangle
+at the origin. Each dot is one radar return, which is a body part reflecting the signal, not a
+whole person. Colour is Doppler (radial speed). One frame is 0.1 s.
+
+**Ground truth, stated plainly.** Single-person files are labelled with the person ID. Real
+multi-person files only say *which* people are in the room, how many, which room and what
+route, never where each one is in any frame. So "composite" scenes are also built: real
+single-person walks overlaid in one scene. They have exact labels but no real occlusion.
+Each animation says whether it is a real recording or a composite.
+
+### 1. More people, fewer points each (real recordings)
+
+<p align="center"><img src="figures/mp_anim_crowd.gif" width="700" alt="One to five people in the room, each with fewer points"></p>
+
+The radar returns a fixed budget of points per frame, so they are shared out. A lone walker gets
+about 23 points per frame at 77 GHz and a person in a five-person room about 12. Fewer points
+means a thinner body shape for the network to read.
+
+### 2. From raw points to tracks (real 3-person scene)
+
+<p align="center"><img src="figures/mp_anim_tracker.gif" width="700" alt="Raw points next to tracker output"></p>
+
+Left: raw points, with static clutter in grey. Right: the tracker's output. Points are
+clustered by position, each cluster is followed with a constant-velocity Kalman filter, and a
+track is only confirmed after it persists for several frames.
+
+### 3. From a tracked person to model input (real 2-person scene)
+
+<p align="center"><img src="figures/mp_anim_model.gif" width="700" alt="One tracked person highlighted next to the model input"></p>
+
+One tracked person is highlighted. The panel beside it shows what the network receives: the
+real points are resampled to exactly 64 points per frame and centred on the person, over a 3 s
+window. Only the shape and motion of the body are kept, not where in the room the person is.
+
+### 4. Two walkers merge (real recording)
+
+<p align="center"><img src="figures/mp_anim_crossing.gif" width="700" alt="Two people merge into one cluster and the tracker splits them"></p>
+
+When two people cross, their points form one cluster. The title turns red on frames where the
+tracker splits the shared cluster using each track's predicted position. This is the main
+failure mode: if a split is wrong, two identities get swapped.
+
+### 5. Does the tracker follow the right people? (composite 3-person scene)
+
+<p align="center"><img src="figures/mp_anim_truth.gif" width="700" alt="True person colours next to tracker colours"></p>
+
+Because this scene is a composite, the true identity of every point is known. The left panel
+colours points by true person and the right panel by tracker track. Matching colours mean the
+tracker kept people apart.
+
+### Static figures
+
+<p align="center"><img src="figures/mp_scenes.png" width="700" alt="Multi-person scenes"></p>
+<p align="center"><img src="figures/mp_radars.png" width="700" alt="The two radars compared"></p>
+
+Code lives in the `mp_*.py` files in [code/](code/). The Colab notebook
+[colab_multiperson.ipynb](code/colab_multiperson.ipynb) runs training, the ablation ladder, the
+loss and architecture comparisons and a cross-room test. The run log is in
+[RESEARCH_LOG.md](RESEARCH_LOG.md).
+
 ## Repo layout
 
 ```
