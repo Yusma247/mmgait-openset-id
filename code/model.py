@@ -59,6 +59,7 @@ class ArcFace(nn.Module):
         super().__init__()
         self.W = nn.Parameter(torch.randn(n_classes, emb_dim) * 0.01)
         self.scale, self.margin = scale, margin
+        self.smooth = 0.0                # label smoothing (regularisation)
         self.mode = "arc"                # "arc": angular margin (ArcFace); "cos": additive cosine margin (CosFace)
 
     def cosine(self, z):
@@ -69,7 +70,7 @@ class ArcFace(nn.Module):
         theta = torch.acos(cos)
         oh = F.one_hot(y, self.W.shape[0]).float()
         if self.mode == "cos":
-            return F.cross_entropy(self.scale * torch.where(oh.bool(), cos - self.margin, cos), y)
+            return F.cross_entropy(self.scale * torch.where(oh.bool(), cos - self.margin, cos), y, label_smoothing=self.smooth)
         # cos(theta + m) stops decreasing once theta + m > pi, which rewards pushing an
         # embedding to the far side of every prototype (input-independent collapse,
         # loss stuck at log(1 + (C-1) exp(-s(1 - cos m)))). Past that point use the
@@ -77,7 +78,7 @@ class ArcFace(nn.Module):
         tgt = torch.where(theta + self.margin < math.pi, torch.cos(theta + self.margin),
                           cos - self.margin * math.sin(self.margin))
         logits = torch.where(oh.bool(), tgt, cos)
-        return F.cross_entropy(self.scale * logits, y)
+        return F.cross_entropy(self.scale * logits, y, label_smoothing=self.smooth)
 
 
 # ---------------------------------------------------------------------------------

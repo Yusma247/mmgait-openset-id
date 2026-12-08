@@ -38,11 +38,15 @@ ap.add_argument("--hold-room", choices=["room1", "room2"], default=None,
                      "BOTH rooms from training/validation and test on them at the end")
 ap.add_argument("--exclude-people", type=int, default=0,
                 help="leave K people out of training entirely (strangers for mp_open.py's unknown-person test)")
+ap.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay (try 5e-2 against overfitting)")
+ap.add_argument("--label-smooth", type=float, default=0.0, help="label smoothing (try 0.1 against overfitting)")
+ap.add_argument("--ckpt-dir", default=None,
+                help="save a checkpoint after every epoch here (e.g. on Drive) and resume from it if the run was cut off")
 ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (smoke tests)")
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "")
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -93,9 +97,10 @@ if A.loss == "softmax":
     head.margin = 0.0
 elif A.loss == "cosface":
     head.mode, head.margin = "cos", 0.2
+head.smooth = A.label_smooth
 base_margin = head.margin
 params = list(net.parameters()) + list(head.parameters())
-opt = torch.optim.AdamW(params, lr=A.lr, weight_decay=1e-4)
+opt = torch.optim.AdamW(params, lr=A.lr, weight_decay=A.wd)
 nb = len(tr_win) // A.batch
 if A.max_batches:
     nb = min(nb, A.max_batches)
@@ -137,7 +142,15 @@ def quick_eval():
 vsub = np.random.default_rng(0).choice(len(va_win), min(A.val_subset, len(va_win)), replace=False)
 chance = 1.0 / len(classes)
 log, notes, best_val, since_best, aborted = [], [], 0.0, 0, False
-for ep in range(A.epochs):
+start_ep = 0
+ckpt_path = os.path.join(A.ckpt_dir, f"ckpt_{tag}.pt") if A.ckpt_dir else None
+if ckpt_path and os.path.exists(ckpt_path):
+    ck_ = torch.load(ckpt_path, map_location=dev)
+    net.load_state_dict(ck_["net"]); head.load_state_dict(ck_["head"]); opt.load_state_dict(ck_["opt"])
+    sched.load_state_dict(ck_["sched"])
+    start_ep, log, notes, best_val, since_best = ck_["epoch"], ck_["log"], ck_["notes"], ck_["best_val"], ck_["since_best"]
+    print(f"[mp_train {tag}] resuming from epoch {start_ep} (checkpoint {ckpt_path})", flush=True)
+for ep in range(start_ep, A.epochs):
     net.train(); head.train()
     perm = np.random.permutation(len(tr_win))
     t0 = time.time(); tot = corr = seen = 0; gn = 0.0
@@ -180,6 +193,11 @@ for ep in range(A.epochs):
           + (f"FULL val_acc {acc:.3f} auroc {auroc:.3f} | " if full else "") + f"({time.time()-t0:.0f}s)", flush=True)
     for m in msgs:
         print(f"[mp_train {tag}]   !! {m}", flush=True)
+    if ckpt_path:
+        os.makedirs(A.ckpt_dir, exist_ok=True)
+        torch.save(dict(net=net.state_dict(), head=head.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
+                        epoch=ep + 1, log=log, notes=notes, best_val=best_val, since_best=since_best), ckpt_path + ".tmp")
+        os.replace(ckpt_path + ".tmp", ckpt_path)
     if A.abort_on_stall and any(m.startswith("STALLED") for m in msgs):
         aborted = True
         print(f"[mp_train {tag}] aborting: stalled", flush=True)
@@ -211,4 +229,6 @@ torch.save(dict(net=net.cpu().state_dict(), W=head.W.detach().cpu(), classes=cla
                 variant=A.variant, cin=M.CHANNELS[A.variant], emb=A.emb, arch=A.arch, band=A.band, seed=A.seed),
            os.path.join(A.out, f"model_{tag}.pt"))
 json.dump(res, open(os.path.join(A.out, f"model_{tag}.json"), "w"), indent=1)
+if ckpt_path and os.path.exists(ckpt_path):
+    os.remove(ckpt_path)                 # run finished: the checkpoint is no longer needed
 print(f"[mp_train {tag}] done: val_acc {res['val_acc']:.3f} val_auroc {res['val_auroc']:.3f}", flush=True)
