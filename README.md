@@ -145,6 +145,30 @@ Because this scene is a composite, the true identity of every point is known. Th
 colours points by true person and the right panel by tracker track. Matching colours mean the
 tracker kept people apart.
 
+### 6. Inside the network (one real 3 s window)
+
+<p align="center"><img src="figures/mp_anim_arch.gif" width="850" alt="One window followed through the network: input points, PointNet max-pool, temporal features, embedding"></p>
+
+One person walking alone, followed through the network in four panels:
+1. **Input:** the 64 points of one frame, centred on the person (side view). Filled dots are real radar points,
+   hollow dots are repeated copies added to reach 64.
+2. **PointNet:** each point goes through the same small network, then the max over points keeps the strongest
+   response per channel. Large dots are the points that win the most of the 128 channels.
+3. **Temporal convolution:** the 128 per-frame features laid out over time. One output sees 15 frames (red band).
+4. **Embedding:** mean and max over time, then a small MLP, then length-normalisation. The bars are the cosine
+   similarity to each known person; the highest wins.
+
+The animation is made by `code/mp_anim_arch.py`. Re-run it with `--model` pointing at a fully trained model for
+meaningful panels 2 to 4. The checked-in version uses a 3-epoch demo model, so the mechanics are real but what it
+has learned is not.
+
+<p align="center"><img src="figures/mp_arch_changes.png" width="850" alt="What changing the architecture changes: dilations, EdgeConv neighbours, parameter counts"></p>
+
+What changing the architecture does, computed on the same data: (a) the dilations set how many frames one output
+sees; (b) EdgeConv takes each point's 8 nearest neighbours, but frames are padded with repeated copies of real
+points, so some neighbours are exact duplicates (the `edgeconvdd` option skips them); (c) the parameter count of
+every option in `--arch`.
+
 ### Static figures
 
 <p align="center"><img src="figures/mp_scenes.png" width="700" alt="Multi-person scenes"></p>
