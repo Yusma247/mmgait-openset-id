@@ -1,0 +1,4 @@
+tracker config: {'variant': 'simple', 'eps_m': 0.5, 'min_samples': 4}
++composite: 1423 tracks, 212127 frames
++real: 10381 tracks, 2334092 frames
+-> D:\mmGait10\prepared_pg_tracks_simple.npz (386 MB)

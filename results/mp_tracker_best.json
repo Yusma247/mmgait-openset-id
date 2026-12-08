@@ -1,0 +1,4 @@
+{
+ "77Ghz_radar": {"variant": "full", "eps_m": 0.4, "min_samples": 4, "confirm_m": 8, "birth_min_pts": 0},
+ "60Ghz_radar": {"variant": "full", "eps_m": 0.4, "min_samples": 8, "confirm_m": 5, "birth_min_pts": 10}
+}

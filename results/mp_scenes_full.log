@@ -1,0 +1,5 @@
+tracker config: {'77Ghz_radar': {'variant': 'full', 'eps_m': 0.4, 'min_samples': 4, 'confirm_m': 8, 'birth_min_pts': 0}, '60Ghz_radar': {'variant': 'full', 'eps_m': 0.4, 'min_samples': 8, 'confirm_m': 5, 'birth_min_pts': 10}}
+single: 9130 track pieces, 723493 frames
++composite: 10013 tracks, 949983 frames
++real: 19174 tracks, 2843537 frames
+-> D:\mmGait10\prepared_pg_tracks_full.npz (513 MB)
