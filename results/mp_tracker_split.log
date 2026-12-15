@@ -1,0 +1,22 @@
+score = real count hits + single count + comp purity - comp swaps (mean over bands)
+config                                                      even half   odd half
+{"variant": "simple", "eps_m": 0.5, "min_samples": 4}           0.783      0.845
+{"variant": "full", "eps_m": 0.4, "min_samples": 4, "con        1.876      1.924
+{"variant": "full", "eps_m": 0.4, "min_samples": 4, "con        2.054      2.088
+{"variant": "full", "eps_m": 0.4, "min_samples": 4, "con        2.153      2.160
+{"variant": "full", "eps_m": 0.4, "min_samples": 4, "con        2.167      2.171
+{"variant": "full", "eps_m": 0.4, "min_samples": 8, "con        2.144      2.157
+{"variant": "full", "eps_m": 0.4, "min_samples": 8, "con        2.137      2.159
+{"variant": "full", "eps_m": 0.4, "min_samples": 8, "con        2.080      2.074
+{"variant": "full", "eps_m": 0.4, "min_samples": 8, "con        2.079      2.074
+{"variant": "full", "eps_m": 0.6, "min_samples": 4, "con        1.813      1.874
+{"variant": "full", "eps_m": 0.6, "min_samples": 4, "con        1.985      1.998
+{"variant": "full", "eps_m": 0.6, "min_samples": 4, "con        2.082      2.084
+{"variant": "full", "eps_m": 0.6, "min_samples": 4, "con        2.092      2.096
+{"variant": "full", "eps_m": 0.6, "min_samples": 8, "con        2.051      2.063
+{"variant": "full", "eps_m": 0.6, "min_samples": 8, "con        2.045      2.064
+{"variant": "full", "eps_m": 0.6, "min_samples": 8, "con        1.976      1.987
+{"variant": "full", "eps_m": 0.6, "min_samples": 8, "con        1.966      1.980
+
+best on even half: #4  -> on the odd half it scores 2.171 (odd-half best 2.171)
+best on odd half:  #4  -> on the even half it scores 2.167 (even-half best 2.167)
