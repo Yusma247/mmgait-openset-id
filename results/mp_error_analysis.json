@@ -1,0 +1,199 @@
+{
+ "models": [
+  "model_77Ghz_radar_v1_s0.pt"
+ ],
+ "band": "77Ghz_radar",
+ "A_window_acc": {
+  "cluster purity": {
+   "[0.0, 0.7)": [
+    0.119,
+    226
+   ],
+   "[0.7, 0.9)": [
+    0.098,
+    559
+   ],
+   "[0.9, 0.99)": [
+    0.226,
+    4211
+   ],
+   "[0.99, 1.01)": [
+    0.375,
+    5044
+   ]
+  },
+  "shared-cluster share": {
+   "[0.0, 0.3)": [
+    0.322,
+    7636
+   ],
+   "[0.3, 0.7)": [
+    0.205,
+    1998
+   ],
+   "[0.7, 1.01)": [
+    0.143,
+    406
+   ]
+  },
+  "points per frame": {
+   "[0, 8)": [
+    0.094,
+    477
+   ],
+   "[8, 14)": [
+    0.196,
+    4187
+   ],
+   "[14, 20)": [
+    0.311,
+    2878
+   ],
+   "[20, 30)": [
+    0.43,
+    1951
+   ],
+   "[30, 65)": [
+    0.59,
+    547
+   ]
+  },
+  "people in scene": {
+   "[1, 2)": [
+    0.487,
+    832
+   ],
+   "[2, 3)": [
+    0.368,
+    1519
+   ],
+   "[3, 4)": [
+    0.331,
+    2149
+   ],
+   "[4, 5)": [
+    0.242,
+    2565
+   ],
+   "[5, 6)": [
+    0.21,
+    2975
+   ]
+  }
+ },
+ "B_tracks": {
+  "n": 399,
+  "acc": 0.5363408521303258,
+  "by_kind": {
+   "clean track (purity>=0.9)": [
+    0.576,
+    368
+   ],
+   "mixed track (purity<0.9)": [
+    0.065,
+    31
+   ]
+  },
+  "wrong_mixed_share": 0.15675675675675677
+ },
+ "C_composite_set_hit": {
+  "1": {
+   "mean": 0.8684,
+   "prob": 0.8158,
+   "median": 0.8421,
+   "weighted": 0.8421,
+   "drop_sparse": 0.8421,
+   "confident": 0.8947
+  },
+  "2": {
+   "mean": 0.725,
+   "prob": 0.7,
+   "median": 0.7375,
+   "weighted": 0.725,
+   "drop_sparse": 0.7,
+   "confident": 0.75
+  },
+  "3": {
+   "mean": 0.6325,
+   "prob": 0.641,
+   "median": 0.641,
+   "weighted": 0.6667,
+   "drop_sparse": 0.6496,
+   "confident": 0.6496
+  },
+  "4": {
+   "mean": 0.5128,
+   "prob": 0.5,
+   "median": 0.4936,
+   "weighted": 0.5256,
+   "drop_sparse": 0.5256,
+   "confident": 0.5192
+  },
+  "5": {
+   "mean": 0.3949,
+   "prob": 0.4308,
+   "median": 0.3897,
+   "weighted": 0.4051,
+   "drop_sparse": 0.4154,
+   "confident": 0.4
+  },
+  "mean": {
+   "mean": 0.6267,
+   "prob": 0.6175,
+   "median": 0.6208,
+   "weighted": 0.6329,
+   "drop_sparse": 0.6265,
+   "confident": 0.6427
+  }
+ },
+ "C_real_set_hit": {
+  "2": {
+   "mean": 0.7319,
+   "prob": 0.7148,
+   "median": 0.7277,
+   "weighted": 0.7466,
+   "drop_sparse": 0.7319,
+   "confident": 0.7234
+  },
+  "3": {
+   "mean": 0.6037,
+   "prob": 0.5923,
+   "median": 0.5818,
+   "weighted": 0.6088,
+   "drop_sparse": 0.6009,
+   "confident": 0.6017
+  },
+  "4": {
+   "mean": 0.5066,
+   "prob": 0.5044,
+   "median": 0.5066,
+   "weighted": 0.5197,
+   "drop_sparse": 0.5,
+   "confident": 0.5066
+  },
+  "5": {
+   "mean": 0.4695,
+   "prob": 0.4848,
+   "median": 0.4883,
+   "weighted": 0.4839,
+   "drop_sparse": 0.4641,
+   "confident": 0.4737
+  },
+  "mean": {
+   "mean": 0.5779,
+   "prob": 0.5741,
+   "median": 0.5761,
+   "weighted": 0.5897,
+   "drop_sparse": 0.5743,
+   "confident": 0.5763
+  }
+ },
+ "C_comp_track_acc": {
+  "mean": 0.6012,
+  "prob": 0.5985,
+  "median": 0.5994,
+  "weighted": 0.6143,
+  "drop_sparse": 0.6127,
+  "confident": 0.6189
+ }
+}

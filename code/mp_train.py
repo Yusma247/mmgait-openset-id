@@ -19,7 +19,7 @@ from model import ArcFace, ARCHS, build_net
 ap = argparse.ArgumentParser()
 ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
 ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar"], required=True)
-ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4], required=True)
+ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4, 5], required=True)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=20)
 ap.add_argument("--batch", type=int, default=64)
@@ -49,7 +49,7 @@ ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "")
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)

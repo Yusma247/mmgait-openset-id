@@ -6,6 +6,8 @@ Variants (cumulative):
   1  + log intensity                      (5 channels)
   2  + point flow: Doppler change to the nearest point of the next frame (HDNet)
   4  v1 channels (xyz, Doppler, log intensity) + the augmentation of 3, WITHOUT the flow channel
+  5  variant 4 + PERSISTENT neighbour contamination: in 70% of training windows a second person walks
+       0.3-1.2 m away for the whole window and supplies 0-30% of the points (what a crowded scene does)
   3  + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
        stray points from another person near this one (training only)
 
@@ -22,10 +24,10 @@ import torch
 from data import NSTEPS
 
 STEP = 10
-AUG_VARIANTS = (3, 4)      # training-time sparsity augmentation
+AUG_VARIANTS = (3, 4, 5)      # training-time sparsity augmentation
 FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5}
 
 
 def load(path):
@@ -111,6 +113,14 @@ def prepare(x, cnt, variant, train, gen=None):
         moved = donor.clone()
         moved[..., :2] = donor[..., :2] - dcen + cen + torch.randn(B, T_, 1, 2, device=dev, generator=gen) * 0.4
         x = torch.where(k[..., None], moved, x)
+        if variant == 5:
+            q = rnd(B, 1, 1) * 0.3 * (rnd(B, 1, 1) < 0.7)                     # share of contaminated points
+            ang = rnd(B, 1, 1, 1) * 2 * math.pi
+            off = (0.3 + 0.9 * rnd(B, 1, 1, 1)) * torch.cat([ang.cos(), ang.sin()], -1)   # fixed for the window
+            moved = donor.clone()
+            moved[..., :2] = donor[..., :2] - dcen + cen + off
+            m = rnd(B, T_, N) < q
+            x = torch.where(m[..., None], moved, x)
 
     feats = [x[..., :4]]
     if variant >= 1:
