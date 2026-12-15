@@ -19,7 +19,7 @@ from model import ArcFace, ARCHS, build_net
 ap = argparse.ArgumentParser()
 ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
 ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar"], required=True)
-ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3], required=True)
+ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4], required=True)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=20)
 ap.add_argument("--batch", type=int, default=64)
@@ -42,11 +42,14 @@ ap.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay (try 
 ap.add_argument("--label-smooth", type=float, default=0.0, help="label smoothing (try 0.1 against overfitting)")
 ap.add_argument("--ckpt-dir", default=None,
                 help="save a checkpoint after every epoch here (e.g. on Drive) and resume from it if the run was cut off")
+ap.add_argument("--train-step", type=int, default=10,
+                help="hop between training windows in frames (10 = the default; 2 = five times more distinct, "
+                     "overlapping windows; an epoch keeps the same number of batches, drawn at random)")
 ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (smoke tests)")
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "")
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -74,7 +77,8 @@ if A.exclude_people:
     print(f"[mp_train {tag}] {len(_gone)} people left out of training (strangers): {sorted(_gone)}", flush=True)
 classes = sorted(set(T["trk_label"][tr_tracks].tolist()))
 cmap = {c: i for i, c in enumerate(classes)}
-tr_win = M.build_windows(T, tr_tracks)
+tr_win = M.build_windows(T, tr_tracks, step=A.train_step)
+n_base = len(M.build_windows(T, tr_tracks)) if A.train_step != M.STEP else len(tr_win)
 va_win = M.build_windows(T, va_tracks, step=M.NSTEPS)
 va_win = va_win[np.isin(T["trk_label"][va_win[:, 0]], classes)]
 y_tr = np.array([cmap[v] for v in M.window_labels(T, tr_win)])
@@ -101,7 +105,7 @@ head.smooth = A.label_smooth
 base_margin = head.margin
 params = list(net.parameters()) + list(head.parameters())
 opt = torch.optim.AdamW(params, lr=A.lr, weight_decay=A.wd)
-nb = len(tr_win) // A.batch
+nb = min(len(tr_win), n_base) // A.batch      # same epoch length however dense the window set is
 if A.max_batches:
     nb = min(nb, A.max_batches)
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, A.lr, epochs=A.epochs, steps_per_epoch=max(nb, 1))

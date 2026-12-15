@@ -5,6 +5,7 @@ Variants (cumulative):
   0  x, y, z, doppler                     (same 4 channels as the earlier work)
   1  + log intensity                      (5 channels)
   2  + point flow: Doppler change to the nearest point of the next frame (HDNet)
+  4  v1 channels (xyz, Doppler, log intensity) + the augmentation of 3, WITHOUT the flow channel
   3  + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
        stray points from another person near this one (training only)
 
@@ -21,8 +22,10 @@ import torch
 from data import NSTEPS
 
 STEP = 10
+AUG_VARIANTS = (3, 4)      # training-time sparsity augmentation
+FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5}
 
 
 def load(path):
@@ -76,7 +79,7 @@ def prepare(x, cnt, variant, train, gen=None):
     rnd = lambda *s: torch.rand(*s, device=dev, generator=gen)
     valid = torch.arange(N, device=dev)[None, None] < cnt[..., None]       # (B,T,N)
 
-    if train and variant >= 3:
+    if train and variant in AUG_VARIANTS:
         p = 0.4 + 0.6 * rnd(B, 1, 1)
         keep = valid & (rnd(B, T_, N) < p)
         ok = keep.sum(-1, keepdim=True) >= 3
@@ -98,7 +101,7 @@ def prepare(x, cnt, variant, train, gen=None):
         x[..., 1] = x0 * s + x1 * c
         flip = (rnd(B) < 0.5)[:, None, None]
         x[..., 0] = torch.where(flip, -x[..., 0], x[..., 0])
-    if train and variant >= 3:
+    if train and variant in AUG_VARIANTS:
         x[..., :3] += torch.randn(x[..., :3].shape, device=dev, generator=gen) * 0.03
         # stray points from another window's person, placed near this person
         donor = x.roll(1, 0)
@@ -114,7 +117,7 @@ def prepare(x, cnt, variant, train, gen=None):
         feats.append(torch.log1p(x[..., 4:5].clamp(min=0)))
     f = torch.cat(feats, -1)
     f = f - f.mean(2, keepdim=True)
-    if variant >= 2:
+    if variant in FLOW_VARIANTS:
         a, b = f[:, :-1, :, :3], f[:, 1:, :, :3]
         nn_idx = torch.cdist(a.reshape(-1, N, 3), b.reshape(-1, N, 3)).argmin(-1).reshape(B, T_ - 1, N)
         d_next = f[:, 1:, :, 3].gather(-1, nn_idx)
