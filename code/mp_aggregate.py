@@ -24,12 +24,13 @@ import paths
 
 def make_ladder(base):
     """Rungs 0-3 compare the input variants. Rungs 4-7 change only the evaluation/tracker, so they are
-    measured on ONE model variant `base` (default 1, the best and most reliable); they used to use v3,
+    measured on ONE model variant `base` (default 4, the best on validation with CosFace); they used to use v3,
     which stalls, so those rungs said nothing about assignment or tracking."""
     return [("0 baseline xyz+doppler", 0, "simple", "track"),
             ("1 + intensity", 1, "simple", "track"),
             ("2 + point flow", 2, "simple", "track"),
             ("3 + sparsity aug", 3, "simple", "track"),
+            ("3b intensity + aug, no flow", 4, "simple", "track"),
             (f"4 + one-to-one assign (v{base})", base, "simple", "assign"),
             (f"5 + full tracker (v{base})", base, "full", "assign"),
             (f"6 + swap repair (v{base})", base, "full", "assign+repair"),
@@ -38,7 +39,7 @@ def make_ladder(base):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-variant", type=int, default=1, help="model variant used for rungs 4-7")
+    ap.add_argument("--base-variant", type=int, default=4, help="model variant used for rungs 4-7")
     ap.add_argument("--keep-stalled", action="store_true",
                     help="also average runs that stalled (val acc < 0.1 or verdict stalled); default drops them")
     A = ap.parse_args()
