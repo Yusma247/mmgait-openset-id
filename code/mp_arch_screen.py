@@ -69,6 +69,6 @@ json.dump(res.to_dict("records"), open(paths.RESULTS / "mp_arch_screen.json", "w
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.barh(res.arch[::-1], res.val_acc[::-1], xerr=res.val_acc_std[::-1].fillna(0), color="#4C72B0")
 ax.set_xlabel("single-person validation accuracy (mean over seeds, bands)")
-ax.set_title("Architecture screen (variant 1 inputs)")
+ax.set_title("Architecture screen (single-person val acc)")
 fig.tight_layout(); fig.savefig(paths.FIGURES / "mp_arch_screen.png", dpi=120)
 print("->", paths.RESULTS / "mp_arch_screen.json", "\n->", paths.FIGURES / "mp_arch_screen.png")
