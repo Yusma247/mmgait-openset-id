@@ -12,7 +12,7 @@ Ladder (cumulative):
 Real-scene numbers use only recordings where every walker is a known person.
 Writes results/mp_summary.json, figures/mp_ladder.png; prints markdown tables.
 """
-import glob, json, os
+import argparse, glob, json, os
 
 import numpy as np
 import pandas as pd
@@ -22,17 +22,27 @@ import matplotlib.pyplot as plt
 
 import paths
 
-LADDER = [("0 baseline xyz+doppler", 0, "simple", "track"),
-          ("1 + intensity", 1, "simple", "track"),
-          ("2 + point flow", 2, "simple", "track"),
-          ("3 + sparsity aug", 3, "simple", "track"),
-          ("4 + one-to-one assign", 3, "simple", "assign"),
-          ("5 + full tracker", 3, "full", "assign"),
-          ("6 + swap repair", 3, "full", "assign+repair"),
-          ("7 + skip merged frames", 3, "full", "assign+repair+skip")]
+def make_ladder(base):
+    """Rungs 0-3 compare the input variants. Rungs 4-7 change only the evaluation/tracker, so they are
+    measured on ONE model variant `base` (default 1, the best and most reliable); they used to use v3,
+    which stalls, so those rungs said nothing about assignment or tracking."""
+    return [("0 baseline xyz+doppler", 0, "simple", "track"),
+            ("1 + intensity", 1, "simple", "track"),
+            ("2 + point flow", 2, "simple", "track"),
+            ("3 + sparsity aug", 3, "simple", "track"),
+            (f"4 + one-to-one assign (v{base})", base, "simple", "assign"),
+            (f"5 + full tracker (v{base})", base, "full", "assign"),
+            (f"6 + swap repair (v{base})", base, "full", "assign+repair"),
+            (f"7 + skip merged frames (v{base})", base, "full", "assign+repair+skip")]
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base-variant", type=int, default=1, help="model variant used for rungs 4-7")
+    ap.add_argument("--keep-stalled", action="store_true",
+                    help="also average runs that stalled (val acc < 0.1 or verdict stalled); default drops them")
+    A = ap.parse_args()
+    LADDER = make_ladder(A.base_variant)
     rows = []
     for f in glob.glob(str(paths.RUNS_MP / "eval_*.json")):
         e = json.load(open(f))
@@ -45,7 +55,18 @@ def main():
         raise SystemExit("no eval_*.json in results/runs_mp - run mp_eval.py first")
     df = pd.DataFrame(rows)
     vals = pd.DataFrame([v for v in (json.load(open(f)) for f in glob.glob(str(paths.RUNS_MP / "model_*.json")))
-                         if v.get("arch", "pointnet-tcn") == "pointnet-tcn"])
+                         if v.get("arch", "pointnet-tcn") == "pointnet-tcn"
+                         and not v.get("args", {}).get("exclude_people") and not v.get("args", {}).get("hold_room")])
+
+    if not A.keep_stalled and len(vals):
+        bad = vals[(vals.val_acc < 0.1) | (vals.get("verdict", "") == "stalled")]
+        if len(bad):
+            print("dropped stalled runs (use --keep-stalled to include):")
+            for _, b in bad.iterrows():
+                print(f"  {b['band']} v{b['variant']} s{b['seed']}  val_acc {b['val_acc']:.3f}")
+            key = set(zip(bad.band, bad.variant, bad.seed))
+            vals = vals[[k not in key for k in zip(vals.band, vals.variant, vals.seed)]]
+            df = df[[k not in key for k in zip(df.band, df.variant, df.seed)]]
 
     # per seed: mean over scenes, then mean +- std over seeds
     real = df[(df.kind == 2) & (df.n_known == df.n)]
@@ -80,6 +101,8 @@ def main():
 
     # route split for the final step
     last = LADDER[-1]
+    n_seeds = df.groupby(["band", "variant"]).seed.nunique()
+    print("\nseeds used per (band, variant):", {k: int(v) for k, v in n_seeds.items()})
     fin = real[(real.variant == last[1]) & (real.tracker == last[2]) & (real["mode"] == last[3])]
     if len(fin):
         print("\nFinal step, real set_hit by route:")
