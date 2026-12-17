@@ -1,0 +1,104 @@
+77Ghz_radar: 1 model(s), 105 scenes, 48 identities
+
+REAL: set recall, 48 identities, true N
+n                    2      3      4      5  mean 2-5
+span                                                 
+30 s             0.687  0.577  0.485  0.480     0.557
+60 s             0.723  0.541  0.523  0.498     0.571
+120 s            0.744  0.583  0.592  0.540     0.615
+whole recording  0.821  0.656  0.781  0.688     0.736
+
+REAL: WRONG-SET control (another scene's people)
+n                    2      3      4      5  mean 2-5
+span                                                 
+30 s             0.063  0.144  0.092  0.364     0.166
+60 s             0.033  0.094  0.089  0.429     0.161
+120 s            0.066  0.100  0.183  0.438     0.197
+whole recording  0.089  0.144  0.000  0.438     0.168
+
+REAL: set recall, N estimated from tracks
+n                    2      3      4      5  mean 2-5
+span                                                 
+30 s             0.604  0.440  0.279  0.252     0.394
+60 s             0.661  0.445  0.284  0.224     0.403
+120 s            0.679  0.455  0.341  0.275     0.437
+whole recording  0.750  0.567  0.344  0.312     0.493
+
+REAL: precision, N estimated
+n                    2      3      4      5  mean 2-5
+span                                                 
+30 s             0.605  0.507  0.423  0.386     0.480
+60 s             0.623  0.522  0.425  0.323     0.473
+120 s            0.658  0.554  0.492  0.400     0.526
+whole recording  0.714  0.633  0.500  0.500     0.587
+
+REAL: set recall, 10-person gallery (chance N/10)
+n                    2      3      4      5  mean 2-5
+span                                                 
+30 s             0.851  0.805  0.792  0.789     0.809
+60 s             0.868  0.809  0.782  0.807     0.816
+120 s            0.877  0.841  0.847  0.827     0.848
+whole recording  0.918  0.940  0.894  0.869     0.905
+
+REAL: share of spans where estimated N equals true N
+n                    2      3    4    5  mean 2-5
+span                                             
+30 s             0.696  0.014  0.0  0.0     0.177
+60 s             0.803  0.000  0.0  0.0     0.201
+120 s            0.760  0.000  0.0  0.0     0.190
+whole recording  0.821  0.000  0.0  0.0     0.205
+
+COMPOSITE: set recall, 48 identities, true N
+n                   1     2      3      4     5  mean 2-5
+span                                                     
+30 s             0.95  0.65  0.583  0.375  0.40     0.502
+60 s             1.00  0.90  0.700  0.375  0.46     0.609
+120 s            1.00  0.90  0.700  0.375  0.46     0.609
+whole recording  1.00  0.90  0.700  0.375  0.46     0.609
+
+COMPOSITE: WRONG-SET control (another scene's people)
+n                  1     2      3      4     5  mean 2-5
+span                                                    
+30 s             0.0  0.05  0.067  0.150  0.15     0.104
+60 s             0.0  0.15  0.133  0.125  0.26     0.167
+120 s            0.0  0.15  0.167  0.125  0.16     0.150
+whole recording  0.0  0.05  0.133  0.100  0.20     0.121
+
+COMPOSITE: set recall, N estimated from tracks
+n                   1     2      3      4     5  mean 2-5
+span                                                     
+30 s             0.95  0.65  0.533  0.312  0.30     0.449
+60 s             1.00  0.90  0.600  0.325  0.38     0.551
+120 s            1.00  0.90  0.600  0.325  0.38     0.551
+whole recording  1.00  0.90  0.600  0.325  0.38     0.551
+
+COMPOSITE: precision, N estimated
+n                   1     2      3      4      5  mean 2-5
+span                                                      
+30 s             0.95  0.65  0.567  0.362  0.382     0.490
+60 s             1.00  0.90  0.717  0.408  0.475     0.625
+120 s            1.00  0.90  0.717  0.408  0.475     0.625
+whole recording  1.00  0.90  0.717  0.408  0.475     0.625
+
+COMPOSITE: set recall, 10-person gallery (chance N/10)
+n                    1      2     3      4      5  mean 2-5
+span                                                       
+30 s             0.975  0.850  0.83  0.729  0.729     0.784
+60 s             1.000  0.985  0.90  0.780  0.772     0.859
+120 s            1.000  0.985  0.90  0.780  0.772     0.859
+whole recording  1.000  0.985  0.90  0.780  0.772     0.859
+
+COMPOSITE: share of spans where estimated N equals true N
+n                  1    2    3     4     5  mean 2-5
+span                                                
+30 s             1.0  0.9  0.7  0.35  0.05       0.5
+60 s             1.0  1.0  0.5  0.50  0.00       0.5
+120 s            1.0  1.0  0.5  0.50  0.00       0.5
+whole recording  1.0  1.0  0.5  0.50  0.00       0.5
+
+PSEUDO-LABELS (names restricted to the people present; accuracy measured on composites)
+  {"keep_most_confident": 1.0, "composite_accuracy": 0.905, "composite_chance": 0.288, "real_tracks": 1805, "real_windows": 31178}
+  {"keep_most_confident": 0.75, "composite_accuracy": 0.939, "composite_chance": 0.304, "real_tracks": 1336, "real_windows": 23153}
+  {"keep_most_confident": 0.5, "composite_accuracy": 0.954, "composite_chance": 0.312, "real_tracks": 939, "real_windows": 16486}
+  {"keep_most_confident": 0.25, "composite_accuracy": 0.985, "composite_chance": 0.328, "real_tracks": 552, "real_windows": 9395}
+-> ../results/mp_inference_odd.json

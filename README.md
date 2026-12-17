@@ -158,9 +158,8 @@ One person walking alone, followed through the network in four panels:
 4. **Embedding:** mean and max over time, then a small MLP, then length-normalisation. The bars are the cosine
    similarity to each known person; the highest wins.
 
-The animation is made by `code/mp_anim_arch.py`. Re-run it with `--model` pointing at a fully trained model for
-meaningful panels 2 to 4. The checked-in version uses a 3-epoch demo model, so the mechanics are real but what it
-has learned is not.
+The animation is made by `code/mp_anim_arch.py` (`--model` picks the model). The checked-in version uses a
+trained 77 GHz model (variant 1, one seed).
 
 <p align="center"><img src="figures/mp_arch_changes.png" width="850" alt="What changing the architecture changes: dilations, EdgeConv neighbours, parameter counts"></p>
 

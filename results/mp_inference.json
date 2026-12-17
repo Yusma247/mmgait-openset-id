@@ -1,0 +1,456 @@
+{
+ "models": [
+  "model_77Ghz_radar_v1_s0.pt"
+ ],
+ "band": "77Ghz_radar",
+ "REAL|set recall, 48 identities, true N": {
+  "2": {
+   "30 s": 0.7263,
+   "60 s": 0.7544,
+   "120 s": 0.7902,
+   "whole recording": 0.875
+  },
+  "3": {
+   "30 s": 0.6123,
+   "60 s": 0.6177,
+   "120 s": 0.6577,
+   "whole recording": 0.75
+  },
+  "4": {
+   "30 s": 0.4766,
+   "60 s": 0.4928,
+   "120 s": 0.5672,
+   "whole recording": 0.7167
+  },
+  "5": {
+   "30 s": 0.4672,
+   "60 s": 0.4664,
+   "120 s": 0.5455,
+   "whole recording": 0.7167
+  },
+  "mean 2-5": {
+   "30 s": 0.5706,
+   "60 s": 0.5828,
+   "120 s": 0.6402,
+   "whole recording": 0.7646
+  }
+ },
+ "REAL|WRONG-SET control (another scene's people)": {
+  "2": {
+   "30 s": 0.039,
+   "60 s": 0.0242,
+   "120 s": 0.0423,
+   "whole recording": 0.0192
+  },
+  "3": {
+   "30 s": 0.0689,
+   "60 s": 0.0534,
+   "120 s": 0.0669,
+   "whole recording": 0.0714
+  },
+  "4": {
+   "30 s": 0.0948,
+   "60 s": 0.1139,
+   "120 s": 0.1156,
+   "whole recording": 0.1
+  },
+  "5": {
+   "30 s": 0.2018,
+   "60 s": 0.1942,
+   "120 s": 0.1499,
+   "whole recording": 0.3375
+  },
+  "mean 2-5": {
+   "30 s": 0.1011,
+   "60 s": 0.0964,
+   "120 s": 0.0937,
+   "whole recording": 0.132
+  }
+ },
+ "REAL|set recall, N estimated from tracks": {
+  "2": {
+   "30 s": 0.6352,
+   "60 s": 0.6857,
+   "120 s": 0.713,
+   "whole recording": 0.7692
+  },
+  "3": {
+   "30 s": 0.4787,
+   "60 s": 0.5005,
+   "120 s": 0.5363,
+   "whole recording": 0.6012
+  },
+  "4": {
+   "30 s": 0.2934,
+   "60 s": 0.2961,
+   "120 s": 0.3333,
+   "whole recording": 0.3833
+  },
+  "5": {
+   "30 s": 0.2429,
+   "60 s": 0.222,
+   "120 s": 0.2823,
+   "whole recording": 0.3312
+  },
+  "mean 2-5": {
+   "30 s": 0.4126,
+   "60 s": 0.426,
+   "120 s": 0.4662,
+   "whole recording": 0.5213
+  }
+ },
+ "REAL|precision, N estimated": {
+  "2": {
+   "30 s": 0.6755,
+   "60 s": 0.6855,
+   "120 s": 0.7392,
+   "whole recording": 0.7788
+  },
+  "3": {
+   "30 s": 0.5799,
+   "60 s": 0.616,
+   "120 s": 0.669,
+   "whole recording": 0.7143
+  },
+  "4": {
+   "30 s": 0.5257,
+   "60 s": 0.5129,
+   "120 s": 0.5833,
+   "whole recording": 0.6667
+  },
+  "5": {
+   "30 s": 0.4309,
+   "60 s": 0.3818,
+   "120 s": 0.4708,
+   "whole recording": 0.5625
+  },
+  "mean 2-5": {
+   "30 s": 0.553,
+   "60 s": 0.5491,
+   "120 s": 0.6156,
+   "whole recording": 0.6806
+  }
+ },
+ "REAL|set recall, 10-person gallery (chance N/10)": {
+  "2": {
+   "30 s": 0.8842,
+   "60 s": 0.8942,
+   "120 s": 0.918,
+   "whole recording": 0.9519
+  },
+  "3": {
+   "30 s": 0.8144,
+   "60 s": 0.8196,
+   "120 s": 0.8594,
+   "whole recording": 0.9333
+  },
+  "4": {
+   "30 s": 0.7348,
+   "60 s": 0.7451,
+   "120 s": 0.789,
+   "whole recording": 0.86
+  },
+  "5": {
+   "30 s": 0.7673,
+   "60 s": 0.7815,
+   "120 s": 0.8217,
+   "whole recording": 0.8931
+  },
+  "mean 2-5": {
+   "30 s": 0.8002,
+   "60 s": 0.8101,
+   "120 s": 0.847,
+   "whole recording": 0.9096
+  }
+ },
+ "REAL|n_estimate_correct": {
+  "2": {
+   "30 s": 0.6961,
+   "60 s": 0.8068,
+   "120 s": 0.7521,
+   "whole recording": 0.7885
+  },
+  "3": {
+   "30 s": 0.027,
+   "60 s": 0.0071,
+   "120 s": 0.0119,
+   "whole recording": 0.0
+  },
+  "4": {
+   "30 s": 0.0,
+   "60 s": 0.0,
+   "120 s": 0.0,
+   "whole recording": 0.0
+  },
+  "5": {
+   "30 s": 0.0,
+   "60 s": 0.0,
+   "120 s": 0.0,
+   "whole recording": 0.0
+  },
+  "mean 2-5": {
+   "30 s": 0.1808,
+   "60 s": 0.2035,
+   "120 s": 0.191,
+   "whole recording": 0.1971
+  }
+ },
+ "COMPOSITE|set recall, 48 identities, true N": {
+  "1": {
+   "30 s": 0.9,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "2": {
+   "30 s": 0.75,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "3": {
+   "30 s": 0.6417,
+   "60 s": 0.7333,
+   "120 s": 0.7333,
+   "whole recording": 0.7333
+  },
+  "4": {
+   "30 s": 0.4938,
+   "60 s": 0.4875,
+   "120 s": 0.4875,
+   "whole recording": 0.4875
+  },
+  "5": {
+   "30 s": 0.41,
+   "60 s": 0.46,
+   "120 s": 0.46,
+   "whole recording": 0.46
+  },
+  "mean 2-5": {
+   "30 s": 0.5739,
+   "60 s": 0.6577,
+   "120 s": 0.6577,
+   "whole recording": 0.6577
+  }
+ },
+ "COMPOSITE|WRONG-SET control (another scene's people)": {
+  "1": {
+   "30 s": 0.025,
+   "60 s": 0.0,
+   "120 s": 0.1,
+   "whole recording": 0.0
+  },
+  "2": {
+   "30 s": 0.025,
+   "60 s": 0.025,
+   "120 s": 0.0,
+   "whole recording": 0.0
+  },
+  "3": {
+   "30 s": 0.1,
+   "60 s": 0.05,
+   "120 s": 0.15,
+   "whole recording": 0.05
+  },
+  "4": {
+   "30 s": 0.125,
+   "60 s": 0.1,
+   "120 s": 0.0375,
+   "whole recording": 0.0875
+  },
+  "5": {
+   "30 s": 0.085,
+   "60 s": 0.15,
+   "120 s": 0.07,
+   "whole recording": 0.12
+  },
+  "mean 2-5": {
+   "30 s": 0.0838,
+   "60 s": 0.0812,
+   "120 s": 0.0644,
+   "whole recording": 0.0644
+  }
+ },
+ "COMPOSITE|set recall, N estimated from tracks": {
+  "1": {
+   "30 s": 0.9,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "2": {
+   "30 s": 0.7375,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "3": {
+   "30 s": 0.6,
+   "60 s": 0.6,
+   "120 s": 0.6,
+   "whole recording": 0.6
+  },
+  "4": {
+   "30 s": 0.4125,
+   "60 s": 0.4125,
+   "120 s": 0.4125,
+   "whole recording": 0.4125
+  },
+  "5": {
+   "30 s": 0.33,
+   "60 s": 0.37,
+   "120 s": 0.37,
+   "whole recording": 0.37
+  },
+  "mean 2-5": {
+   "30 s": 0.52,
+   "60 s": 0.5831,
+   "120 s": 0.5831,
+   "whole recording": 0.5831
+  }
+ },
+ "COMPOSITE|precision, N estimated": {
+  "1": {
+   "30 s": 0.9,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "2": {
+   "30 s": 0.75,
+   "60 s": 0.95,
+   "120 s": 0.95,
+   "whole recording": 0.95
+  },
+  "3": {
+   "30 s": 0.6458,
+   "60 s": 0.7208,
+   "120 s": 0.7208,
+   "whole recording": 0.7208
+  },
+  "4": {
+   "30 s": 0.5208,
+   "60 s": 0.5375,
+   "120 s": 0.5375,
+   "whole recording": 0.5375
+  },
+  "5": {
+   "30 s": 0.4367,
+   "60 s": 0.4833,
+   "120 s": 0.4833,
+   "whole recording": 0.4833
+  },
+  "mean 2-5": {
+   "30 s": 0.5883,
+   "60 s": 0.6729,
+   "120 s": 0.6729,
+   "whole recording": 0.6729
+  }
+ },
+ "COMPOSITE|set recall, 10-person gallery (chance N/10)": {
+  "1": {
+   "30 s": 0.975,
+   "60 s": 0.985,
+   "120 s": 0.985,
+   "whole recording": 0.985
+  },
+  "2": {
+   "30 s": 0.8888,
+   "60 s": 0.9875,
+   "120 s": 0.9875,
+   "whole recording": 0.9875
+  },
+  "3": {
+   "30 s": 0.8458,
+   "60 s": 0.905,
+   "120 s": 0.905,
+   "whole recording": 0.905
+  },
+  "4": {
+   "30 s": 0.7762,
+   "60 s": 0.8025,
+   "120 s": 0.8025,
+   "whole recording": 0.8025
+  },
+  "5": {
+   "30 s": 0.737,
+   "60 s": 0.783,
+   "120 s": 0.783,
+   "whole recording": 0.783
+  },
+  "mean 2-5": {
+   "30 s": 0.812,
+   "60 s": 0.8695,
+   "120 s": 0.8695,
+   "whole recording": 0.8695
+  }
+ },
+ "COMPOSITE|n_estimate_correct": {
+  "1": {
+   "30 s": 1.0,
+   "60 s": 1.0,
+   "120 s": 1.0,
+   "whole recording": 1.0
+  },
+  "2": {
+   "30 s": 0.925,
+   "60 s": 1.0,
+   "120 s": 1.0,
+   "whole recording": 1.0
+  },
+  "3": {
+   "30 s": 0.7,
+   "60 s": 0.45,
+   "120 s": 0.45,
+   "whole recording": 0.45
+  },
+  "4": {
+   "30 s": 0.3,
+   "60 s": 0.4,
+   "120 s": 0.4,
+   "whole recording": 0.4
+  },
+  "5": {
+   "30 s": 0.025,
+   "60 s": 0.0,
+   "120 s": 0.0,
+   "whole recording": 0.0
+  },
+  "mean 2-5": {
+   "30 s": 0.4875,
+   "60 s": 0.4625,
+   "120 s": 0.4625,
+   "whole recording": 0.4625
+  }
+ },
+ "pseudo": [
+  {
+   "keep_most_confident": 1.0,
+   "composite_accuracy": 0.8996282527881041,
+   "composite_chance": 0.28723667905824035,
+   "real_tracks": 3669,
+   "real_windows": 61940
+  },
+  {
+   "keep_most_confident": 0.75,
+   "composite_accuracy": 0.9429280397022333,
+   "composite_chance": 0.30554177005789906,
+   "real_tracks": 2860,
+   "real_windows": 49242
+  },
+  {
+   "keep_most_confident": 0.5,
+   "composite_accuracy": 0.9553903345724907,
+   "composite_chance": 0.31710037174721184,
+   "real_tracks": 2032,
+   "real_windows": 35678
+  },
+  {
+   "keep_most_confident": 0.25,
+   "composite_accuracy": 0.9777777777777777,
+   "composite_chance": 0.3344444444444444,
+   "real_tracks": 1277,
+   "real_windows": 22323
+  }
+ ]
+}

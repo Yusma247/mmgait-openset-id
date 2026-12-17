@@ -226,3 +226,32 @@ has about 2x the points), saved in `results/mp_tracker_best.json`:
 
 (count==N = share of frames with exactly N confirmed tracks). N>=4 is mostly
 under-counted, in line with the literature.
+
+## 2026-12: training fixes, error analysis, test-time evidence
+
+**Stalls.** Plain ArcFace sometimes froze at loss ~4.4 with all embeddings identical (|mean z| ~0.99). Margin warm-up,
+CosFace and softmax all escape it; CosFace/softmax beat warm-up on all four configs compared (single seed). CosFace
+is now the recipe. The mp_train verdict can label a stalled run "healthy" (val ~0.2); read val accuracy too.
+
+**Overfitting.** Train ~0.99 vs val ~0.55 with variant 1. Variant 4 (augmentation without point flow): val +0.05
+(77 GHz) and +0.07 (60 GHz), gap halved. Denser training windows: no effect. Single seed per cell.
+
+**Error analysis (77 GHz variant 1 model, `mp_error_analysis.py`).** 84% of wrongly named composite tracks were
+clean tracks the network misnamed, 16% mixed tracks. Window accuracy rises from 0.09 (<8 points per frame) to 0.59
+(>=30). Weighted/median/confidence averaging: all within about 0.02 of the plain mean.
+
+**Accumulating evidence over time (`mp_inference.py`, no training).** Name tracks one-to-one per 30 s, then take the
+most voted identities over a longer span. Real scenes, 48 identities, true N, mean over N=2..5: set recall 0.571
+(30 s), 0.583 (60 s), 0.640 (120 s), 0.765 (whole recording, median 6 min). With a 10-person gallery: 0.80 -> 0.91.
+Wrong-set control (another scene's people) stays near chance. Composites are short, so long spans add nothing there.
+
+**Unknown N does not work yet.** Counting concurrent tracks gives the right N in most 2-person spans only; for N=4
+and N=5 almost never (the tracker under-counts). Numbers quoted with "true N" must say so.
+
+**Tracker tuning check.** Choosing the config on even recordings and scoring on odd ones (and the reverse) picks the
+same config, scores within 0.01: tuning is not fitted to particular recordings (count-based score only).
+
+**Pseudo-labels (`mp_pseudo.py`, not yet trained on the GPU).** Naming composite tracks among only the people present
+is right 90% of the time (95% for the most confident half). Optimistic: composites reuse walks from the training
+sessions and have no occlusion. Real labels are taken from even scenes only; odd scenes are the test set.
+Baseline on odd scenes to beat: 0.557 (30 s), 0.736 (whole recording).

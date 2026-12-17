@@ -45,11 +45,12 @@ ap.add_argument("--ckpt-dir", default=None,
 ap.add_argument("--train-step", type=int, default=10,
                 help="hop between training windows in frames (10 = the default; 2 = five times more distinct, "
                      "overlapping windows; an epoch keeps the same number of batches, drawn at random)")
+ap.add_argument("--pseudo", default=None, help="extra training windows from group recordings (mp_pseudo.py)")
 ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (smoke tests)")
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "") + ("_pl" if A.pseudo else "")
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -83,6 +84,14 @@ va_win = M.build_windows(T, va_tracks, step=M.NSTEPS)
 va_win = va_win[np.isin(T["trk_label"][va_win[:, 0]], classes)]
 y_tr = np.array([cmap[v] for v in M.window_labels(T, tr_win)])
 y_va_ = np.array([cmap[v] for v in M.window_labels(T, va_win)])
+if A.pseudo:
+    _p = np.load(A.pseudo)
+    assert str(_p["band"]) == A.band, "pseudo-labels were made for the other radar"
+    _ok = np.isin(_p["label"], classes)
+    tr_win = np.concatenate([tr_win, _p["win"][_ok]])
+    y_tr = np.concatenate([y_tr, [cmap[int(v)] for v in _p["label"][_ok]]]).astype(np.int64)
+    n_base += int(_ok.sum())
+    print(f"[mp_train {tag}] + {int(_ok.sum())} pseudo-labelled windows from group recordings", flush=True)
 cr_win = M.build_windows(T, cross_tracks, step=M.NSTEPS) if len(cross_tracks) else np.zeros((0, 2), np.int64)
 cr_win = cr_win[np.isin(T["trk_label"][cr_win[:, 0]], classes)]
 y_cr = np.array([cmap[v] for v in M.window_labels(T, cr_win)])
@@ -92,7 +101,7 @@ print(f"[mp_train {tag}] {len(classes)} people, {len(tr_win)} train / {len(va_wi
 # only the single-person frames are needed here; they come first in the file
 k0 = np.where(T["trk_kind"] == 0)[0]
 assert (np.diff(k0) == 1).all() and k0[0] == 0, "expected single-person tracks first"
-end = int(T["trk_off"][k0[-1] + 1])
+end = len(T["X"]) if A.pseudo else int(T["trk_off"][k0[-1] + 1])
 F = M.Frames(dict(X=T["X"][:end], cnt=T["cnt"][:end]), dev)
 gen = torch.Generator(device=dev); gen.manual_seed(A.seed)
 net = build_net(A.arch, emb_dim=A.emb, cin=M.CHANNELS[A.variant]).to(dev)
