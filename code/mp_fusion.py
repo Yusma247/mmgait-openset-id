@@ -12,7 +12,8 @@ its sign means different things for the two sources).
   python mp_fusion.py raw          write prepared_pg_raw_{single,multi}_fused.npz (same layout as mp_prep.py,
                                    device "fused", 6 channels) for mp_scenes.py --bands fused
 """
-import argparse, json, sys
+import functools
+import argparse, json
 
 import numpy as np
 
@@ -25,7 +26,7 @@ MAX_DT = 0.05
 
 
 def frames_of(S, r):
-    so, fo = S["seg_off"], S["frame_off"]
+    so = S["seg_off"]
     segs = np.where(S["seg_rec"] == r)[0]
     return [np.arange(so[j], so[j + 1]) for j in segs]
 
@@ -110,40 +111,58 @@ def fused_frames(S, r7, r6, calib):
     return out
 
 
-def count_test(chunks_per_rec=3, chunk=300, seed=0):
-    calib = json.load(open(CALIB))
-    SM = mp_prep.load(paths.PG_RAW_MULTI)
+@functools.lru_cache(None)
+def _count_cfgs():
     best = json.load(open(paths.RESULTS / "mp_tracker_best.json"))
-    cfgs = {"77 GHz alone": ("77", best["77Ghz_radar"]), "60 GHz alone": ("60", best["60Ghz_radar"]),
+    return {"77 GHz alone": ("77", best["77Ghz_radar"]), "60 GHz alone": ("60", best["60Ghz_radar"]),
             "fused, 60 GHz settings": ("fused", best["60Ghz_radar"]),
             "fused, denser settings": ("fused", dict(best["60Ghz_radar"], min_samples=12, birth_min_pts=15))}
-    rng = np.random.default_rng(seed)
-    res = {k: {} for k in cfgs}
+
+
+def _count_rec(args):
+    """One multi-person recording pair: draw chunks, run every tracker config. Own RNG per recording so the
+    result does not depend on worker scheduling."""
+    n, r7, r6, chunks_per_rec, chunk, seed = args
+    rng = np.random.default_rng([seed, int(r7)])
+    segs = [s for s in fused_frames(_S, r7, r6, _CAL) if len(s[0]) >= chunk]
     pts = {"77": [], "60": [], "fused": []}
-    for (room, route, n, ids), (r7, r6) in pairs(SM).items():
-        segs = fused_frames(SM, r7, r6, calib)
-        segs = [s for s in segs if len(s[0]) >= chunk]
-        for _ in range(chunks_per_rec):
-            if not segs:
-                break
-            frames, times = segs[rng.integers(len(segs))]
-            a = rng.integers(0, len(frames) - chunk + 1)
-            F, Tm = frames[a:a + chunk], times[a:a + chunk]
-            src = {"fused": F, "77": [f[f[:, 5] == 0] for f in F], "60": [f[f[:, 5] == 1] for f in F]}
+    res = {k: [] for k in _count_cfgs()}
+    for _ in range(chunks_per_rec if segs else 0):
+        frames, times = segs[rng.integers(len(segs))]
+        a = rng.integers(0, len(frames) - chunk + 1)
+        F, Tm = frames[a:a + chunk], times[a:a + chunk]
+        src = {"fused": F, "77": [f[f[:, 5] == 0] for f in F], "60": [f[f[:, 5] == 1] for f in F]}
+        for k in pts:
+            pts[k].append(np.mean([len(f) for f in src[k]]) / n)
+        for name, (which, cfg) in _count_cfgs().items():
+            _, cnt, _ = TR.run(src[which], Tm, TR.TrackerConfig(**cfg))
+            res[name].append((float((cnt == n).mean()), float((cnt > n).mean()), float((cnt < n).mean())))
+    return n, pts, res
+
+
+def count_test(chunks_per_rec=3, chunk=300, seed=0, workers=3):
+    from multiprocessing import Pool
+    SM = mp_prep.load(paths.PG_RAW_MULTI)
+    jobs = [(n, r7, r6, chunks_per_rec, chunk, seed) for (room, route, n, ids), (r7, r6) in pairs(SM).items()]
+    del SM
+    res = {k: {} for k in _count_cfgs()}
+    pts = {"77": [], "60": [], "fused": []}
+    with Pool(workers, initializer=_init_raw, initargs=(paths.PG_RAW_MULTI,)) as pool:
+        for n, p, r in pool.imap_unordered(_count_rec, jobs):
             for k in pts:
-                pts[k].append(np.mean([len(f) for f in src[k]]) / n)
-            for name, (which, cfg) in cfgs.items():
-                _, cnt, _ = TR.run(src[which], Tm, TR.TrackerConfig(**cfg))
-                res[name].setdefault(n, []).append(float((cnt == n).mean()))
+                pts[k] += p[k]
+            for name, v in r.items():
+                res[name].setdefault(n, []).extend(v)
     print("points per person per frame (all points in the frame / N): "
           + ", ".join(f"{k} {np.median(v):.0f}" for k, v in pts.items()))
-    print("share of frames with exactly N confirmed tracks (real multi-person recordings, both radars present)")
-    print(f"{'':26s}" + "".join(f"{'N=' + str(n):>8s}" for n in (2, 3, 4, 5)) + f"{'mean':>8s}")
+    print("share of frames with exactly N / MORE than N / FEWER than N confirmed tracks "
+          "(real multi-person recordings, both radars present; 'more' = ghost or split tracks)")
+    print(f"{'':26s}" + "".join(f"{'N=' + str(n):>17s}" for n in (2, 3, 4, 5)))
     out = {}
     for name, d in res.items():
-        v = [np.mean(d[n]) for n in (2, 3, 4, 5)]
-        out[name] = dict(zip(("2", "3", "4", "5"), v))
-        print(f"{name:26s}" + "".join(f"{x:8.3f}" for x in v) + f"{np.mean(v):8.3f}")
+        m = {n: np.mean(d[n], 0) for n in (2, 3, 4, 5)}
+        out[name] = {str(n): dict(exact=float(v[0]), over=float(v[1]), under=float(v[2])) for n, v in m.items()}
+        print(f"{name:26s}" + "".join(f"{v[0]:7.2f}/{v[1]:.2f}/{v[2]:.2f}" for v in m.values()))
     json.dump(dict(points_per_person=dict((k, float(np.median(v))) for k, v in pts.items()), count=out),
               open(paths.RESULTS / "mp_fusion_count.json", "w"), indent=1)
 

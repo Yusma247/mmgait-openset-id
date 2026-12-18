@@ -8,8 +8,9 @@ A. Averaging over a track (does looking longer help?)
 B. Enrol by mean embedding, with an "unknown" threshold (what a real site needs)
    A person is enrolled by the mean embedding of their training windows. A query (a run of K windows)
    is accepted as the nearest enrolled person only if its cosine similarity is >= tau, otherwise
-   "unknown". tau is set from ENROLLED validation data only (the 5th percentile of the genuine scores), as in
-   the earlier open-set work: no strangers are used to choose it.
+   "unknown". tau is set from ENROLLED validation data only, no strangers: (a) the 5th percentile of the
+   genuine scores, as in the earlier open-set work, and (b) the 95th percentile of enrolled impostor scores
+   (best wrong-person similarity), i.e. a fixed ~5% false-accept operating point.
    Strangers are people left out of the gallery:
      * --exclude-people K : the model was trained without those people too (mp_train.py --exclude-people);
                             this is the honest test
@@ -18,7 +19,7 @@ B. Enrol by mean embedding, with an "unknown" threshold (what a real site needs)
    Reports: identification rate of enrolled people, false-alarm rate (strangers accepted), AUROC of
    known-vs-stranger, per K.
 
-Writes results/runs_mp/open_<band>_v<variant>_s<seed>[_arch].json
+Writes results/runs_mp/open_<tag>[_optimistic].json for model_<tag>.pt
 """
 import argparse, json, os
 
@@ -106,25 +107,44 @@ def main():
         sim = zq @ proto.T
         best, pred = sim.max(1), np.array(enrolled)[sim.argmax(1)]
         known = np.isin(yq, enrolled)
+        # thresholds are chosen on alternate runs of each enrolled person (half 0) and scored on the others
+        # (half 1), so the operating point is not fitted to the queries it is reported on
+        qh = np.zeros(len(yq), int)
+        for p in np.unique(yq):
+            ii = np.where(yq == p)[0]; qh[ii] = np.arange(len(ii)) % 2
+        tune, test = known & (qh == 0), known & (qh == 1)
         # tau from enrolled people only: 5th percentile of genuine (correct-person) similarity
-        gen = np.array([sim[i, enr_idx[yq[i]]] for i in np.where(known)[0]])
+        gen = np.array([sim[i, enr_idx[yq[i]]] for i in np.where(tune)[0]])
         tau = float(np.percentile(gen, 5))
-        r = dict(n_known=int(known.sum()), n_stranger=int((~known).sum()), tau=tau,
-                 closed_acc=float((pred[known] == yq[known]).mean()),
-                 id_rate=float(((best[known] >= tau) & (pred[known] == yq[known])).mean()))
+        # second rule, also enrolled-only: best score against a WRONG enrolled person (impostor), 95th
+        # percentile -> about 5% false accepts among enrolled impostor attempts (fixed-FAR operating point)
+        ki = np.where(tune)[0]
+        s_imp = sim[ki].copy(); s_imp[np.arange(len(ki)), [enr_idx[yq[i]] for i in ki]] = -np.inf
+        tau_imp = float(np.percentile(s_imp.max(1), 95))
+        ok = pred[test] == yq[test]
+        r = dict(n_known=int(test.sum()), n_stranger=int((~known).sum()), tau=tau, tau_imp=tau_imp,
+                 closed_acc=float(ok.mean()),
+                 id_rate=float(((best[test] >= tau) & ok).mean()),
+                 id_rate_imp=float(((best[test] >= tau_imp) & ok).mean()))
         if (~known).any():
             r["false_alarm"] = float((best[~known] >= tau).mean())
-            r["auroc_known_vs_stranger"] = float(roc_auc_score(known, best))
+            r["false_alarm_imp"] = float((best[~known] >= tau_imp).mean())
+            sel = test | ~known
+            r["auroc_known_vs_stranger"] = float(roc_auc_score(known[sel], best[sel]))
         res["by_k"][k] = r
-    out = os.path.join(a.out, f"open_{band}_v{ck['variant']}_s{ck['seed']}" + ("" if arch == "pointnet-tcn" else f"_{arch}")
+    out = os.path.join(a.out, "open_" + os.path.basename(a.model)[:-3].removeprefix("model_")
                        + ("" if honest else "_optimistic") + ".json")
     json.dump(res, open(out, "w"), indent=1)
     print(f"{band} v{ck['variant']} s{ck['seed']}: {len(enrolled)} enrolled, {len(strangers)} strangers "
           f"({'never seen in training' if honest else 'OPTIMISTIC: seen in training'})")
-    print(f"{'K windows':>9} {'~secs':>6} {'closed acc':>10} {'id rate':>8} {'false alarm':>11} {'AUROC':>6}")
+    print("tau = 5th pct of genuine scores | tau_imp = 95th pct of enrolled impostor scores")
+    print(f"{'K windows':>9} {'~secs':>6} {'closed acc':>10} {'id rate':>8} {'false alarm':>11} "
+          f"{'id(imp)':>8} {'fa(imp)':>8} {'AUROC':>6}")
+    nan = float("nan")
     for k, r in res["by_k"].items():
         print(f"{k:>9} {k + 2:>6} {r['closed_acc']:>10.3f} {r['id_rate']:>8.3f} "
-              f"{r.get('false_alarm', float('nan')):>11.3f} {r.get('auroc_known_vs_stranger', float('nan')):>6.3f}")
+              f"{r.get('false_alarm', nan):>11.3f} {r['id_rate_imp']:>8.3f} {r.get('false_alarm_imp', nan):>8.3f} "
+              f"{r.get('auroc_known_vs_stranger', nan):>6.3f}")
     print("->", out)
 
 

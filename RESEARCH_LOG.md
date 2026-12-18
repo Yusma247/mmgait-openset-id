@@ -299,3 +299,39 @@ it; the frame-shuffle test shows the model uses this motion. Only 7 people, wind
 room1 0.049 -> 0.065, room2 0.083 -> 0.101; 60 GHz room1 0.210 -> 0.232, room2 0.077 -> 0.094 (same-room val drops
 0.03-0.08). v4 CosFace already transfers 1.5-4x better than v1 ArcFace. Per walk (`mp_xroom_tracks.py`, 77 GHz):
 averaging does not help (track 0.06-0.12, whole recording 1-2 of 14 people): cross-room errors are systematic.
+
+## 2026-12-18 (later): reproducible evaluation, leak-free splits, CPU decision tests
+
+**Evaluation was not reproducible.** At test time each frame's points were reordered with the unseeded global
+RNG before resampling to 64, so two evaluations of the same model differed by ~0.01 in set recall (up to 0.03
+for one N). The order is now computed from each point's own values (`mp_data.prepare`, `train=False`): the same
+window gets the same input in every script, batch and device. Every earlier difference under ~0.02 (e.g. fused v4
+0.542 vs v7 0.555) is inside that noise.
+
+**Splits are by group.** 107 group recordings per band are only 55 groups (most recorded twice). Pseudo-labels,
+counting thresholds and `--scenes odd` now use `mp_core.group_half`, which keeps every recording of a group on one
+side (the old even/odd split had 7 groups on both sides). Counting thresholds are cross-fitted on two group halves.
+
+**Two rooms, not three.** 41 of 48 people walked alone in one room only (24 in room1, 31 in room2), so recognising
+the room alone narrows 48 people to 24-31. Reports now print that room-level chance and a wrong-set control drawn
+from the same room. Real scenes, 120 s, true N (v1 s0, 77 GHz): set recall 0.638, room-only chance 0.128,
+same-room wrong set 0.072: identity is recognised well beyond the room, within a session.
+
+**Session effect inside a room.** Gap between the same-room solo walk and the group recording: < 1 h 0.78,
+1-6 h 0.65, 6-24 h 0.67; the 6 people seen both near and far 0.67 -> 0.58. Only 1 person in the group recordings
+walked alone only in the other room, so the group recordings offer no usable cross-room test.
+
+**Fusion count holds up.** With over/under rates: fused (60 GHz settings) N=3/4/5 exact 0.93/0.88/0.88, over-count
+0.05/0.04/0.03; single radars mostly under-count crowds (N=5: 77 GHz exact 0.17, under 0.83). The gain is not ghost
+tracks.
+
+**CPU decision tests (`mp_cpu_tests.py`, v1 s0 77 GHz, solo validation windows, no training).**
+- Points per frame dominates: accuracy 0.22 (8-14 points) -> 0.39 -> 0.53 -> 0.67 (30+). Densification (frame
+  stacking, fusion at 128 points) is the main lever.
+- Data per person: Spearman 0.24 (p 0.10); least-data third 0.47 vs most-data third 0.52. Balanced sampling: small.
+- Route: enrolling on the fixed or the free route makes no difference (same route 0.544, other route 0.540); free
+  route windows are harder either way (0.47 vs 0.62). The embedding does not encode the path.
+- Walking angle to the radar: small effect (0.49 side-on -> 0.54 towards/away; within point bins 0.47 vs 0.49 at
+  14-30 points). Radial speed: 0.44 slowest quartile -> 0.60 fastest (partly more points). Doppler-geometry
+  augmentation is not supported by same-session data.
+- Static points: no useful trend (extreme bins hold <100 windows). No static-point filter.

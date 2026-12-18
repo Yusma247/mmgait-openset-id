@@ -18,7 +18,7 @@ DBSCAN+EM splitting, Liu et al.):
 variant="simple" turns off confirmation, splitting and merging (baseline: plain
 DBSCAN + Kalman + Hungarian, like mmGaitNet's front end).
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment

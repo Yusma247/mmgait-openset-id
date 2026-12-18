@@ -10,7 +10,7 @@ Three kinds of tracks:
           N=1 is the gate: same as plain validation through the tracker.
   kind 2  real multi-person recordings (only the set of people is known).
 
-Every stored frame is padded to NP=64 points (random subsample if a cluster has
+Every stored frame is padded to NP points (64; --np, e.g. 128 for fused radars) (random subsample if a cluster has
 more, which is rare) with its true point count, uncentred, 5 channels
 [x, y, z, doppler, intensity].
 
@@ -22,7 +22,7 @@ Writes PG_TRACKS_<tracker>.npz:
   composite = majority over the track, real = -1), trk_split (0 train, 1 val, 2 test),
   trk_scene, scene_kind, scene_band, scene_n, scene_route, scene_room, scene_ids
 """
-import argparse, json
+import argparse, json, os, tempfile
 from multiprocessing import Pool
 
 import numpy as np
@@ -40,22 +40,14 @@ S1 = SM = CFG = None
 BANDS = ("77Ghz_radar", "60Ghz_radar")
 
 
-class _Lazy(dict):
-    """Loads an npz array the first time it is used (workers only load what their jobs touch;
-    the main process only ever reads the small per-recording metadata)."""
-    def __init__(self, path):
-        super().__init__(); self._f = np.load(path, allow_pickle=False)
-
-    def __missing__(self, k):
-        v = self._f[k]; self[k] = v; return v
-
-
-def _init(cfg, raw_single=None, raw_multi=None, bands=None):
+def _init(cfg, raw_single=None, raw_multi=None, bands=None, np_points=64):
     """cfg: one tracker config for all bands, or {band: config} (mp_tracker_best.json)."""
-    global S1, SM, CFG, BANDS
+    global S1, SM, CFG, BANDS, NP
     BANDS = tuple(bands) if bands else BANDS
-    S1 = _Lazy(raw_single or paths.PG_RAW_SINGLE)
-    SM = _Lazy(raw_multi or paths.PG_RAW_MULTI)
+    NP = int(np_points)
+    assert 1 <= np_points <= 255, "cnt is stored as uint8: --np must be at most 255"
+    S1 = mp_prep.load(raw_single or paths.PG_RAW_SINGLE)       # lazy: arrays are read when first used
+    SM = mp_prep.load(raw_multi or paths.PG_RAW_MULTI)
     per = cfg if all(b in cfg for b in BANDS) else {b: cfg for b in BANDS}
     CFG = {b: T.TrackerConfig(**per[b]) for b in BANDS}
 
@@ -146,6 +138,7 @@ def main():
     ap.add_argument("--raw-single", default=None, help="default prepared_pg_raw_single.npz")
     ap.add_argument("--raw-multi", default=None, help="default prepared_pg_raw_multi.npz")
     ap.add_argument("--bands", default="77Ghz_radar,60Ghz_radar", help="e.g. fused (mp_fusion.py raw)")
+    ap.add_argument("--np", type=int, default=64, help="points stored per person-frame (fused radars: 128)")
     ap.add_argument("--no-single", action="store_true",
                     help="skip training data (e.g. for the 'simple' tracker eval file)")
     a = ap.parse_args()
@@ -166,8 +159,11 @@ def main():
 
     def add_track(seq, kind, band, label, split, scene):
         for x, n, t, s, tru, pur in seq:
+            C_OUT[0] = x.shape[1]
             X.append(x); CNT.append(n); TT.append(t); SH.append(s); TRU.append(tru); PUR.append(pur)
-        trk_off.append(len(X))
+        n_frames[0] += len(seq)
+        trk_off.append(n_frames[0])
+        flush()
         for k, v in zip(("kind", "band", "label", "split", "scene"), (kind, band, label, split, scene)):
             tk[k].append(v)
 
@@ -176,7 +172,16 @@ def main():
             sc[k].append(v)
         return len(sc["kind"]) - 1
 
-    init = (cfg, a.raw_single, a.raw_multi, a.bands.split(","))
+    init = (cfg, a.raw_single, a.raw_multi, a.bands.split(","), a.np)
+    C_OUT = [5]
+    tmp = tempfile.mkdtemp(prefix="mp_scenes_", dir=str(paths.PROJECT))
+    parts, n_frames = [], [0]
+
+    def flush(force=False):
+        # frames go to disk in parts, so RAM stays small however many frames there are
+        if X and (force or len(X) >= 100_000):
+            f = os.path.join(tmp, f"part{len(parts)}.npy")
+            np.save(f, np.stack(X).astype(np.float16)); parts.append(f); X.clear()
     with Pool(a.workers, initializer=_init, initargs=init) as pool:
         _init(*init)
         if not a.no_single:
@@ -184,7 +189,7 @@ def main():
                 s = add_scene(0, S1["rec_device"][r], 1, S1["rec_route"][r], S1["rec_room"][r], S1["rec_ids"][r])
                 for split, seq in pieces:
                     add_track(seq, 0, S1["rec_device"][r], int(S1["rec_label"][r]), split, s)
-            print(f"single: {len(tk['kind'])} track pieces, {len(X)} frames", flush=True)
+            print(f"single: {len(tk['kind'])} track pieces, {n_frames[0]} frames", flush=True)
         jobs = [(b, n, k) for b in BANDS for n in range(1, 6)
                 for k in range(min(COMP_SCENES, a.limit) if a.limit else COMP_SCENES)]
         for res in pool.imap(job_composite, jobs):
@@ -192,7 +197,7 @@ def main():
             for seq in res["tracks"]:
                 v, c = np.unique([q[4] for q in seq], return_counts=True)
                 add_track(seq, 1, res["band"], int(v[np.argmax(c)]), 2, s)
-        print(f"+composite: {len(tk['kind'])} tracks, {len(X)} frames", flush=True)
+        print(f"+composite: {len(tk['kind'])} tracks, {n_frames[0]} frames", flush=True)
         rec_scene = {}
         for r, tracks in pool.imap(job_real, lim(range(len(SM["seg_off"]) - 1))):
             if r not in rec_scene:
@@ -200,15 +205,23 @@ def main():
                                          SM["rec_room"][r], SM["rec_ids"][r])
             for seq in tracks:
                 add_track(seq, 2, SM["rec_device"][r], -1, 2, rec_scene[r])
-        print(f"+real: {len(tk['kind'])} tracks, {len(X)} frames", flush=True)
+        print(f"+real: {len(tk['kind'])} tracks, {n_frames[0]} frames", flush=True)
 
+    flush(force=True)
+    XX = np.lib.format.open_memmap(os.path.join(tmp, "X.npy"), "w+", np.float16, (n_frames[0], NP, C_OUT[0]))
+    o = 0
+    for f in parts:
+        part = np.load(f); XX[o:o + len(part)] = part; o += len(part); del part; os.remove(f)
+    XX.flush()
     out = __import__("pathlib").Path(a.out) if a.out else paths.PROJECT / f"prepared_pg_tracks_{a.tracker}.npz"
     np.savez_compressed(
-        out, X=np.stack(X).astype(np.float16), cnt=np.array(CNT, np.uint8), t=np.array(TT),
+        out, X=XX, cnt=np.array(CNT, np.uint8), t=np.array(TT),
         shared=np.array(SH), true=np.array(TRU, np.int16), purity=np.array(PUR, np.float16),
         trk_off=np.array(trk_off, np.int64), cfg=json.dumps(cfg),
         **{f"trk_{k}": np.array(v) for k, v in tk.items()},
         **{f"scene_{k}": np.array(v) for k, v in sc.items()})
+    del XX
+    import shutil; shutil.rmtree(tmp, ignore_errors=True)
     print(f"-> {out} ({out.stat().st_size / 1e6:.0f} MB)")
 
 

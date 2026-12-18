@@ -13,7 +13,7 @@ import torch
 
 import mp_data as M
 import paths
-from mp_error_analysis import window_logp
+from mp_core import window_logp
 
 KS = (1, 5, 10, 30)          # consecutive windows (hop 1 s): ~3, 7, 12, 32 s
 

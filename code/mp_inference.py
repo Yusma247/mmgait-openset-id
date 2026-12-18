@@ -12,29 +12,21 @@ import argparse, json, os
 import numpy as np
 import pandas as pd
 import torch
-from scipy.optimize import linear_sum_assignment
 
 import mp_data as M
 import paths
-from mp_error_analysis import CHUNK_S, MIN_CHUNK_WINDOWS, window_logp
+from mp_core import MIN_CHUNK_WINDOWS, assign, chunk_ids, chunk_units, group_half, window_logp
 
 SPANS = {"30 s": 1, "60 s": 2, "120 s": 4, "whole recording": 10 ** 9}
 GALLERY = 10
 DRAWS = 10
 
 
-def assign(units, lp, cols):
-    """one-to-one naming of the units using only the identities in `cols`; returns (ids, mean log-probs)."""
-    C = np.stack([lp[u][:, cols].mean(0) for u in units])
-    ri, ci = linear_sum_assignment(-C)
-    return {int(i): int(cols[j]) for i, j in zip(ri, ci)}, C
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", action="append", required=True, help="repeat to ensemble")
     ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
-    ap.add_argument("--scenes", choices=["all", "odd"], default="all",
+    ap.add_argument("--scenes", choices=["all", "odd"], default="all",  # "odd" = group half 1 (mp_core.group_half)
                     help="odd = only the scenes never used for pseudo-labels (mp_pseudo.py)")
     ap.add_argument("--out", default=str(paths.RESULTS / "mp_inference.json"))
     a = ap.parse_args()
@@ -43,12 +35,13 @@ def main():
     band = torch.load(a.model[0], map_location="cpu")["band"]
     use = (T["trk_band"] == band) & (T["trk_kind"] > 0)
     if a.scenes == "odd":
-        use &= T["trk_scene"] % 2 == 1
+        use &= group_half(T)[T["trk_scene"]] == 1        # groups never used by mp_pseudo.py (half 0)
     win = M.build_windows(T, np.where(use)[0])
-    lps = []
+    lps, classes = [], None
     for m in a.model:
-        lp, classes, _ = window_logp(m, T, F, win, dev)
-        lps.append(lp)
+        lp, cl, _ = window_logp(m, T, F, win, dev)
+        assert classes is None or cl == classes, f"{m}: identity order differs from the first model's"
+        lps.append(lp); classes = cl
     lp = np.mean(lps, 0)
     cidx = {c: i for i, c in enumerate(classes)}
     ncls = len(classes)
@@ -56,8 +49,12 @@ def main():
     wtrue = M.window_labels(T, win, true_frames=True)
     scene = T["trk_scene"][win[:, 0]]
     wt = T["t"][win[:, 1]]
-    t0 = {s: wt[scene == s].min() for s in np.unique(scene)}
-    chunk = np.array([int((t - t0[s]) // CHUNK_S) for t, s in zip(wt, scene)])
+    scene, chunk = chunk_ids(T, win)
+    # chance is set by the people enrolled in the scene's ROOM: most people walked alone in one room only, so
+    # a model that only recognised the room would already narrow 48 identities to that room's people
+    solo = np.where((T["trk_band"] == band) & (T["trk_kind"] == 0))[0]
+    room_people = {r: {cidx[int(l)] for l in T["trk_label"][solo[T["scene_room"][T["trk_scene"][solo]] == r]]
+                       if int(l) in cidx} for r in np.unique(T["scene_room"])}
 
     # ---- per chunk: the units (tracks) and the estimated number of people ----------
     scenes = {}
@@ -70,12 +67,13 @@ def main():
             wc = ws[chunk[ws] == c]
             if len(wc) < MIN_CHUNK_WINDOWS:
                 continue
-            tracks = [wc[win[wc, 0] == k] for k in np.unique(win[wc, 0])]
-            tracks.sort(key=len, reverse=True)
+            tracks = chunk_units(win, wc, 10 ** 9, MIN_CHUNK_WINDOWS)      # same unit rule as mp_count_evidence
+            if not tracks:
+                continue
             alive = pd.Series(win[wc, 0]).groupby(np.round(wt[wc]).astype(int)).nunique()
-            chunks.append(dict(tracks=tracks, n_hat=int(np.clip(round(alive.median()), 1, 5))))
+            chunks.append(dict(tracks=tracks, n_hat=int(np.clip(round(alive.median()), 1, 6))))   # cap 6 as in mp_count_evidence; not the dataset max
         if chunks and known:
-            scenes[int(s)] = dict(kind=kind, n=n, known=known, chunks=chunks)
+            scenes[int(s)] = dict(kind=kind, n=n, known=known, chunks=chunks, room=str(T["scene_room"][s]))
 
     by_n = {}
     for s, d in scenes.items():
@@ -86,7 +84,10 @@ def main():
     rows = []
     for s, d in scenes.items():
         true = set(d["known"])
-        same_n = [x for x in by_n[(d["kind"], d["n"])] if x != s and set(scenes[x]["known"]) != true]   # another GROUP, not a re-recording of this one
+        # wrong-set control: another GROUP (not a re-recording of this one) of the same size from the SAME room,
+        # scored only on its people who are not in this scene (shared members would count as hits)
+        same_n = [x for x in by_n[(d["kind"], d["n"])] if x != s and set(scenes[x]["known"]) != true
+                  and scenes[x]["room"] == d["room"] and set(scenes[x]["known"]) - true]
         galleries = [np.concatenate([d["known"], rng.choice(np.setdiff1d(everyone, d["known"]),
                      GALLERY - len(true), replace=False)]).astype(int) for _ in range(DRAWS)]
         for gal_name, cols_list in (("48", [everyone]), ("10", galleries)):
@@ -113,15 +114,17 @@ def main():
                             hit = len(true & set(top))
                             rec.append(hit / len(true)); prec.append(hit / max(len(top), 1))
                             if same_n and gal_name == "48":   # same predictions, another scene's people
-                                other = set(scenes[same_n[rng.integers(len(same_n))]]["known"])
-                                wrong.append(len(other & set(top)) / max(len(other), 1))
+                                other = set(scenes[same_n[rng.integers(len(same_n))]]["known"]) - true
+                                wrong.append(len(other & set(top)) / len(other))
                         rows.append(dict(scene=s, kind=d["kind"], n=d["n"], gallery=gal_name, nmode=nmode, span=span,
                                          recall=np.mean(rec), precision=np.mean(prec),
+                                         chance_room=min(1.0, k / max(len(room_people[d["room"]]), 1)),
                                          wrong=np.mean(wrong) if wrong else np.nan,
                                          n_err=abs(k - d["n"]), n_ok=float(k == d["n"])))
     df = pd.DataFrame(rows)
     # mean per scene first, so long recordings do not dominate
-    per = df.groupby(["kind", "n", "gallery", "nmode", "span", "scene"])[["recall", "precision", "wrong", "n_ok"]].mean()
+    per = df.groupby(["kind", "n", "gallery", "nmode", "span", "scene"])[["recall", "precision", "wrong", "n_ok",
+                                                                          "chance_room"]].mean()
     res = {}
 
     def table(kind, gallery, nmode, col):
@@ -134,7 +137,8 @@ def main():
     print(f"{band}: {len(a.model)} model(s), {len(scenes)} scenes, {ncls} identities")
     for kind, name in ((2, "REAL"), (1, "COMPOSITE")):
         for gallery, nmode, col, title in (("48", "true N", "recall", "set recall, 48 identities, true N"),
-                                           ("48", "true N", "wrong", "WRONG-SET control (another scene's people)"),
+                                           ("48", "true N", "wrong", "WRONG-SET control (same room, another group's people)"),
+                                           ("48", "true N", "chance_room", "chance if only the room were known (N / people enrolled in that room)"),
                                            ("48", "estimated N", "recall", "set recall, N estimated from tracks"),
                                            ("48", "estimated N", "precision", "precision, N estimated"),
                                            ("10", "true N", "recall", "set recall, 10-person gallery (chance N/10)")):

@@ -16,31 +16,11 @@ import argparse, json, os
 import numpy as np
 import pandas as pd
 import torch
-from scipy.optimize import linear_sum_assignment
 
 import mp_data as M
 import paths
-from model import build_net
 
-SCALE = 16.0
-CHUNK_S = 30.0
-
-
-def logp_for(ck, net, W, F, win, mode, dev, seed=0):
-    g = torch.Generator().manual_seed(seed)
-    zs = []
-    with torch.no_grad():
-        for i in range(0, len(win), 512):
-            x, c = F.gather(win[i:i + 512, 1])
-            if mode == "shuffled":
-                p = torch.argsort(torch.rand(x.shape[0], x.shape[1], generator=g), 1).to(x.device)
-                x = x.gather(1, p[:, :, None, None].expand_as(x)); c = c.gather(1, p)
-            elif mode == "frozen":
-                mid = x.shape[1] // 2
-                x = x[:, mid:mid + 1].expand_as(x).contiguous(); c = c[:, mid:mid + 1].expand_as(c).contiguous()
-            zs.append(net(M.prepare(x, c, ck["variant"], train=False)).cpu().numpy())
-    cos = np.concatenate(zs) @ W.T
-    return SCALE * cos - np.log(np.exp(SCALE * cos).sum(1, keepdims=True))
+from mp_core import CHUNK_S, MIN_CHUNK_WINDOWS, assign, chunk_units, window_logp
 
 
 def span_hits(T, win, lp, classes, span_s):
@@ -61,11 +41,13 @@ def span_hits(T, win, lp, classes, span_s):
         votes = np.zeros((len(chunks), len(classes)))
         for k, c in enumerate(chunks):
             wc = ws[ch == c]
-            if len(wc) < 3:
+            if len(wc) < MIN_CHUNK_WINDOWS:
                 continue
-            units = sorted([wc[win[wc, 0] == t] for t in np.unique(win[wc, 0])], key=len, reverse=True)[:n]
-            C = np.stack([lp[u].mean(0) for u in units])
-            for i, j in zip(*linear_sum_assignment(-C)):
+            units = chunk_units(win, wc, n, MIN_CHUNK_WINDOWS)       # same unit rule as the other scripts
+            if not units:
+                continue
+            ids, _ = assign(units, lp, np.arange(len(classes)))
+            for i, j in ids.items():
                 votes[k, j] += len(units[i])
         for a in range(0, len(chunks), L):
             tot = votes[a:a + L].sum(0)
@@ -85,9 +67,6 @@ def main():
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(a.model, map_location="cpu")
-    net = build_net(ck.get("arch", "pointnet-tcn"), emb_dim=ck["emb"], cin=ck["cin"])
-    net.load_state_dict(ck["net"]); net.to(dev).eval()
-    W = torch.nn.functional.normalize(ck["W"], dim=1).numpy()
     classes = list(ck["classes"]); band = ck["band"]
     T = M.load(a.tracks); F = M.Frames(T, dev)
     is_band = T["trk_band"] == band
@@ -101,8 +80,8 @@ def main():
     print(f"{band}: {len(va)} solo validation windows, {len(real)} real group windows, span {a.span:g} s")
     rows, hits = [], {}
     for mode in ("as recorded", "shuffled", "frozen"):
-        acc = float((np.array(classes)[logp_for(ck, net, W, F, va, mode, dev).argmax(1)] == y_va).mean())
-        h = span_hits(T, real, logp_for(ck, net, W, F, real, mode, dev), classes, a.span)
+        acc = float((np.array(classes)[window_logp(a.model, T, F, va, dev, mode)[0].argmax(1)] == y_va).mean())
+        h = span_hits(T, real, window_logp(a.model, T, F, real, dev, mode)[0], classes, a.span)
         hits[mode] = h
         rec = h[h.n >= 2].groupby("n").hit.mean()
         rows.append(dict(input=mode, solo_window_acc=acc, **{f"real N={k}": v for k, v in rec.items()},
@@ -116,20 +95,32 @@ def main():
     au = pd.read_csv(paths.RESULTS / "mp_audit_files.csv", dtype={"stem": str})
     au = au[au.device == band]
     solo = au[au.n == 1]
-    solo_t = {int(s): g.t_start.values for s, g in solo.groupby("stem")}
+    # solo recordings per (person, room): the gap is measured to a solo walk in the SAME room, otherwise a long
+    # gap would mostly mean "enrolled in the other room" (room and time are confounded)
+    solo_t = {(int(s), r): g.t_start.values for (s, r), g in solo.groupby(["stem", "room"])}
     grp = au[au.n > 1].set_index(["room", "n", "route", "stem"]).t_start
     h = hits["as recorded"].copy()
     h["t0"] = [grp.get((T["scene_room"][s], int(T["scene_n"][s]), T["scene_route"][s], T["scene_ids"][s]), np.nan)
                for s in h.scene]
     # T["t"] is seconds since the recording start in the tracker output; use the file start as the clock
-    h["gap_h"] = [np.min(np.abs(solo_t[p] - t0)) / 3600 if p in solo_t and np.isfinite(t0) else np.nan
-                  for p, t0 in zip(h.person, h.t0)]
-    h = h[h.n <= 4].dropna(subset=["gap_h"])
+    h["room"] = [str(T["scene_room"][s]) for s in h.scene]
+    h["same_room_solo"] = [(p, r) in solo_t for p, r in zip(h.person, h.room)]
+    h["gap_h"] = [np.min(np.abs(solo_t[(p, r)] - t0)) / 3600 if (p, r) in solo_t and np.isfinite(t0) else np.nan
+                  for p, r, t0 in zip(h.person, h.room, h.t0)]
+    # cross-room inside the group recordings: people whose only solo walks are in the OTHER room
+    hr = h[h.n <= 4]
+    xr = hr.groupby("same_room_solo").agg(recall=("hit", "mean"), spans=("hit", "size"), people=("person", "nunique"))
+    print(f"\n2a. found in a group recording (N=2-4, {a.span:g} s spans), by where the person was enrolled")
+    print("   " + xr.rename(index={True: "solo walk in this room", False: "solo walks only in the other room"})
+          .round(3).to_string().replace("\n", "\n   "))
+    res["enrolled_room"] = {("same room" if k else "other room only"): dict(v) for k, v in xr.round(4).iterrows()}
+    h = hr.dropna(subset=["gap_h"]).copy()
     bins = [0, 1, 6, 24, 200]
     h["gap"] = pd.cut(h.gap_h, bins, right=False, labels=["< 1 h", "1-6 h", "6-24 h", "> 1 day"])
     g = h.groupby("gap", observed=True).agg(recall=("hit", "mean"), spans=("hit", "size"),
                                               people=("person", "nunique"))
-    print(f"\n2. time between the person's nearest solo recording and the group recording (N=2-4, {a.span:g} s spans)")
+    print(f"\n2b. time between the person's nearest solo recording IN THE SAME ROOM and the group recording "
+          f"(N=2-4, {a.span:g} s spans)")
     print("   " + g.round(3).to_string().replace("\n", "\n   "))
     # within-person: people seen both near (<6 h) and far (>=6 h)
     h["far"] = h.gap_h >= 6

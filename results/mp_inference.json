@@ -5,168 +5,200 @@
  "band": "77Ghz_radar",
  "REAL|set recall, 48 identities, true N": {
   "2": {
-   "30 s": 0.7263,
-   "60 s": 0.7544,
-   "120 s": 0.7902,
-   "whole recording": 0.875
+   "30 s": 0.7223,
+   "60 s": 0.7458,
+   "120 s": 0.7804,
+   "whole recording": 0.8654
   },
   "3": {
-   "30 s": 0.6123,
-   "60 s": 0.6177,
-   "120 s": 0.6577,
+   "30 s": 0.6013,
+   "60 s": 0.5981,
+   "120 s": 0.6438,
    "whole recording": 0.75
   },
   "4": {
-   "30 s": 0.4766,
-   "60 s": 0.4928,
-   "120 s": 0.5672,
-   "whole recording": 0.7167
+   "30 s": 0.4803,
+   "60 s": 0.5001,
+   "120 s": 0.5656,
+   "whole recording": 0.7333
   },
   "5": {
-   "30 s": 0.4672,
-   "60 s": 0.4664,
-   "120 s": 0.5455,
-   "whole recording": 0.7167
+   "30 s": 0.4516,
+   "60 s": 0.4568,
+   "120 s": 0.5615,
+   "whole recording": 0.6708
   },
   "mean 2-5": {
-   "30 s": 0.5706,
-   "60 s": 0.5828,
-   "120 s": 0.6402,
-   "whole recording": 0.7646
+   "30 s": 0.5639,
+   "60 s": 0.5752,
+   "120 s": 0.6378,
+   "whole recording": 0.7549
   }
  },
- "REAL|WRONG-SET control (another scene's people)": {
+ "REAL|WRONG-SET control (same room, another group's people)": {
   "2": {
-   "30 s": 0.039,
-   "60 s": 0.0242,
-   "120 s": 0.0423,
+   "30 s": 0.0246,
+   "60 s": 0.0377,
+   "120 s": 0.0097,
    "whole recording": 0.0192
   },
   "3": {
-   "30 s": 0.0689,
-   "60 s": 0.0534,
-   "120 s": 0.0669,
-   "whole recording": 0.0714
+   "30 s": 0.0417,
+   "60 s": 0.0389,
+   "120 s": 0.0317,
+   "whole recording": 0.0476
   },
   "4": {
-   "30 s": 0.0948,
-   "60 s": 0.1139,
-   "120 s": 0.1156,
-   "whole recording": 0.1
+   "30 s": 0.0826,
+   "60 s": 0.0725,
+   "120 s": 0.0583,
+   "whole recording": 0.0
   },
   "5": {
-   "30 s": 0.2018,
-   "60 s": 0.1942,
-   "120 s": 0.1499,
-   "whole recording": 0.3375
+   "30 s": 0.151,
+   "60 s": 0.1754,
+   "120 s": 0.1865,
+   "whole recording": 0.2062
   },
   "mean 2-5": {
-   "30 s": 0.1011,
-   "60 s": 0.0964,
-   "120 s": 0.0937,
-   "whole recording": 0.132
+   "30 s": 0.075,
+   "60 s": 0.0811,
+   "120 s": 0.0716,
+   "whole recording": 0.0683
+  }
+ },
+ "REAL|chance if only the room were known (N / people enrolled in that room)": {
+  "2": {
+   "30 s": 0.0725,
+   "60 s": 0.0725,
+   "120 s": 0.0725,
+   "whole recording": 0.0725
+  },
+  "3": {
+   "30 s": 0.1069,
+   "60 s": 0.1069,
+   "120 s": 0.1069,
+   "whole recording": 0.1069
+  },
+  "4": {
+   "30 s": 0.1466,
+   "60 s": 0.1466,
+   "120 s": 0.1466,
+   "whole recording": 0.1466
+  },
+  "5": {
+   "30 s": 0.1848,
+   "60 s": 0.1848,
+   "120 s": 0.1848,
+   "whole recording": 0.1848
+  },
+  "mean 2-5": {
+   "30 s": 0.1277,
+   "60 s": 0.1277,
+   "120 s": 0.1277,
+   "whole recording": 0.1277
   }
  },
  "REAL|set recall, N estimated from tracks": {
   "2": {
-   "30 s": 0.6352,
-   "60 s": 0.6857,
-   "120 s": 0.713,
+   "30 s": 0.6322,
+   "60 s": 0.6813,
+   "120 s": 0.7031,
    "whole recording": 0.7692
   },
   "3": {
-   "30 s": 0.4787,
-   "60 s": 0.5005,
-   "120 s": 0.5363,
+   "30 s": 0.4801,
+   "60 s": 0.496,
+   "120 s": 0.5308,
    "whole recording": 0.6012
   },
   "4": {
-   "30 s": 0.2934,
-   "60 s": 0.2961,
-   "120 s": 0.3333,
+   "30 s": 0.2955,
+   "60 s": 0.294,
+   "120 s": 0.3472,
    "whole recording": 0.3833
   },
   "5": {
-   "30 s": 0.2429,
-   "60 s": 0.222,
-   "120 s": 0.2823,
+   "30 s": 0.2356,
+   "60 s": 0.2119,
+   "120 s": 0.2545,
    "whole recording": 0.3312
   },
   "mean 2-5": {
-   "30 s": 0.4126,
-   "60 s": 0.426,
-   "120 s": 0.4662,
+   "30 s": 0.4108,
+   "60 s": 0.4208,
+   "120 s": 0.4589,
    "whole recording": 0.5213
   }
  },
  "REAL|precision, N estimated": {
   "2": {
-   "30 s": 0.6755,
-   "60 s": 0.6855,
-   "120 s": 0.7392,
+   "30 s": 0.6729,
+   "60 s": 0.6826,
+   "120 s": 0.7325,
    "whole recording": 0.7788
   },
   "3": {
-   "30 s": 0.5799,
-   "60 s": 0.616,
-   "120 s": 0.669,
+   "30 s": 0.5807,
+   "60 s": 0.6104,
+   "120 s": 0.6625,
    "whole recording": 0.7143
   },
   "4": {
-   "30 s": 0.5257,
-   "60 s": 0.5129,
-   "120 s": 0.5833,
+   "30 s": 0.5268,
+   "60 s": 0.5126,
+   "120 s": 0.6056,
    "whole recording": 0.6667
   },
   "5": {
-   "30 s": 0.4309,
-   "60 s": 0.3818,
-   "120 s": 0.4708,
+   "30 s": 0.4218,
+   "60 s": 0.3761,
+   "120 s": 0.4188,
    "whole recording": 0.5625
   },
   "mean 2-5": {
-   "30 s": 0.553,
-   "60 s": 0.5491,
-   "120 s": 0.6156,
+   "30 s": 0.5506,
+   "60 s": 0.5454,
+   "120 s": 0.6048,
    "whole recording": 0.6806
   }
  },
  "REAL|set recall, 10-person gallery (chance N/10)": {
   "2": {
-   "30 s": 0.8842,
-   "60 s": 0.8942,
-   "120 s": 0.918,
-   "whole recording": 0.9519
+   "30 s": 0.8788,
+   "60 s": 0.8891,
+   "120 s": 0.9077,
+   "whole recording": 0.9365
   },
   "3": {
-   "30 s": 0.8144,
-   "60 s": 0.8196,
-   "120 s": 0.8594,
-   "whole recording": 0.9333
+   "30 s": 0.7967,
+   "60 s": 0.8049,
+   "120 s": 0.8415,
+   "whole recording": 0.9143
   },
   "4": {
-   "30 s": 0.7348,
-   "60 s": 0.7451,
-   "120 s": 0.789,
-   "whole recording": 0.86
+   "30 s": 0.7463,
+   "60 s": 0.7623,
+   "120 s": 0.8157,
+   "whole recording": 0.8433
   },
   "5": {
-   "30 s": 0.7673,
-   "60 s": 0.7815,
-   "120 s": 0.8217,
-   "whole recording": 0.8931
+   "30 s": 0.7441,
+   "60 s": 0.7727,
+   "120 s": 0.8084,
+   "whole recording": 0.8523
   },
   "mean 2-5": {
-   "30 s": 0.8002,
-   "60 s": 0.8101,
-   "120 s": 0.847,
-   "whole recording": 0.9096
+   "30 s": 0.7915,
+   "60 s": 0.8073,
+   "120 s": 0.8433,
+   "whole recording": 0.8866
   }
  },
  "REAL|n_estimate_correct": {
   "2": {
-   "30 s": 0.6961,
-   "60 s": 0.8068,
+   "30 s": 0.6958,
+   "60 s": 0.8064,
    "120 s": 0.7521,
    "whole recording": 0.7885
   },
@@ -189,8 +221,8 @@
    "whole recording": 0.0
   },
   "mean 2-5": {
-   "30 s": 0.1808,
-   "60 s": 0.2035,
+   "30 s": 0.1807,
+   "60 s": 0.2034,
    "120 s": 0.191,
    "whole recording": 0.1971
   }
@@ -203,72 +235,110 @@
    "whole recording": 0.95
   },
   "2": {
-   "30 s": 0.75,
+   "30 s": 0.725,
    "60 s": 0.95,
    "120 s": 0.95,
    "whole recording": 0.95
   },
   "3": {
-   "30 s": 0.6417,
+   "30 s": 0.6667,
    "60 s": 0.7333,
    "120 s": 0.7333,
    "whole recording": 0.7333
   },
   "4": {
-   "30 s": 0.4938,
-   "60 s": 0.4875,
-   "120 s": 0.4875,
-   "whole recording": 0.4875
+   "30 s": 0.4812,
+   "60 s": 0.5,
+   "120 s": 0.5,
+   "whole recording": 0.5
   },
   "5": {
-   "30 s": 0.41,
+   "30 s": 0.395,
    "60 s": 0.46,
    "120 s": 0.46,
    "whole recording": 0.46
   },
   "mean 2-5": {
-   "30 s": 0.5739,
-   "60 s": 0.6577,
-   "120 s": 0.6577,
-   "whole recording": 0.6577
+   "30 s": 0.567,
+   "60 s": 0.6608,
+   "120 s": 0.6608,
+   "whole recording": 0.6608
   }
  },
- "COMPOSITE|WRONG-SET control (another scene's people)": {
+ "COMPOSITE|WRONG-SET control (same room, another group's people)": {
   "1": {
-   "30 s": 0.025,
-   "60 s": 0.0,
-   "120 s": 0.1,
+   "30 s": 0.0,
+   "60 s": 0.05,
+   "120 s": 0.05,
    "whole recording": 0.0
   },
   "2": {
    "30 s": 0.025,
-   "60 s": 0.025,
+   "60 s": 0.0,
    "120 s": 0.0,
    "whole recording": 0.0
   },
   "3": {
-   "30 s": 0.1,
-   "60 s": 0.05,
-   "120 s": 0.15,
-   "whole recording": 0.05
+   "30 s": 0.0417,
+   "60 s": 0.0,
+   "120 s": 0.0333,
+   "whole recording": 0.0167
   },
   "4": {
-   "30 s": 0.125,
-   "60 s": 0.1,
-   "120 s": 0.0375,
-   "whole recording": 0.0875
+   "30 s": 0.0875,
+   "60 s": 0.1292,
+   "120 s": 0.125,
+   "whole recording": 0.1083
   },
   "5": {
-   "30 s": 0.085,
-   "60 s": 0.15,
-   "120 s": 0.07,
-   "whole recording": 0.12
+   "30 s": 0.1196,
+   "60 s": 0.1475,
+   "120 s": 0.1175,
+   "whole recording": 0.1317
   },
   "mean 2-5": {
-   "30 s": 0.0838,
-   "60 s": 0.0812,
-   "120 s": 0.0644,
-   "whole recording": 0.0644
+   "30 s": 0.0684,
+   "60 s": 0.0692,
+   "120 s": 0.069,
+   "whole recording": 0.0642
+  }
+ },
+ "COMPOSITE|chance if only the room were known (N / people enrolled in that room)": {
+  "1": {
+   "30 s": 0.037,
+   "60 s": 0.037,
+   "120 s": 0.037,
+   "whole recording": 0.037
+  },
+  "2": {
+   "30 s": 0.0739,
+   "60 s": 0.0739,
+   "120 s": 0.0739,
+   "whole recording": 0.0739
+  },
+  "3": {
+   "30 s": 0.1109,
+   "60 s": 0.1109,
+   "120 s": 0.1109,
+   "whole recording": 0.1109
+  },
+  "4": {
+   "30 s": 0.1478,
+   "60 s": 0.1478,
+   "120 s": 0.1478,
+   "whole recording": 0.1478
+  },
+  "5": {
+   "30 s": 0.1848,
+   "60 s": 0.1848,
+   "120 s": 0.1848,
+   "whole recording": 0.1848
+  },
+  "mean 2-5": {
+   "30 s": 0.1294,
+   "60 s": 0.1294,
+   "120 s": 0.1294,
+   "whole recording": 0.1294
   }
  },
  "COMPOSITE|set recall, N estimated from tracks": {
@@ -279,34 +349,34 @@
    "whole recording": 0.95
   },
   "2": {
-   "30 s": 0.7375,
+   "30 s": 0.7125,
    "60 s": 0.95,
    "120 s": 0.95,
    "whole recording": 0.95
   },
   "3": {
-   "30 s": 0.6,
-   "60 s": 0.6,
-   "120 s": 0.6,
-   "whole recording": 0.6
+   "30 s": 0.625,
+   "60 s": 0.6167,
+   "120 s": 0.6167,
+   "whole recording": 0.6167
   },
   "4": {
-   "30 s": 0.4125,
+   "30 s": 0.4,
    "60 s": 0.4125,
    "120 s": 0.4125,
    "whole recording": 0.4125
   },
   "5": {
-   "30 s": 0.33,
+   "30 s": 0.32,
    "60 s": 0.37,
    "120 s": 0.37,
    "whole recording": 0.37
   },
   "mean 2-5": {
-   "30 s": 0.52,
-   "60 s": 0.5831,
-   "120 s": 0.5831,
-   "whole recording": 0.5831
+   "30 s": 0.5144,
+   "60 s": 0.5873,
+   "120 s": 0.5873,
+   "whole recording": 0.5873
   }
  },
  "COMPOSITE|precision, N estimated": {
@@ -317,34 +387,34 @@
    "whole recording": 0.95
   },
   "2": {
-   "30 s": 0.75,
+   "30 s": 0.725,
    "60 s": 0.95,
    "120 s": 0.95,
    "whole recording": 0.95
   },
   "3": {
-   "30 s": 0.6458,
-   "60 s": 0.7208,
-   "120 s": 0.7208,
-   "whole recording": 0.7208
+   "30 s": 0.675,
+   "60 s": 0.7292,
+   "120 s": 0.7292,
+   "whole recording": 0.7292
   },
   "4": {
-   "30 s": 0.5208,
+   "30 s": 0.5,
    "60 s": 0.5375,
    "120 s": 0.5375,
    "whole recording": 0.5375
   },
   "5": {
-   "30 s": 0.4367,
+   "30 s": 0.42,
    "60 s": 0.4833,
    "120 s": 0.4833,
    "whole recording": 0.4833
   },
   "mean 2-5": {
-   "30 s": 0.5883,
-   "60 s": 0.6729,
-   "120 s": 0.6729,
-   "whole recording": 0.6729
+   "30 s": 0.58,
+   "60 s": 0.675,
+   "120 s": 0.675,
+   "whole recording": 0.675
   }
  },
  "COMPOSITE|set recall, 10-person gallery (chance N/10)": {
@@ -355,34 +425,34 @@
    "whole recording": 0.985
   },
   "2": {
-   "30 s": 0.8888,
+   "30 s": 0.8725,
    "60 s": 0.9875,
    "120 s": 0.9875,
    "whole recording": 0.9875
   },
   "3": {
-   "30 s": 0.8458,
+   "30 s": 0.8625,
    "60 s": 0.905,
    "120 s": 0.905,
    "whole recording": 0.905
   },
   "4": {
-   "30 s": 0.7762,
-   "60 s": 0.8025,
-   "120 s": 0.8025,
-   "whole recording": 0.8025
+   "30 s": 0.7575,
+   "60 s": 0.7938,
+   "120 s": 0.7938,
+   "whole recording": 0.7938
   },
   "5": {
-   "30 s": 0.737,
-   "60 s": 0.783,
-   "120 s": 0.783,
-   "whole recording": 0.783
+   "30 s": 0.7525,
+   "60 s": 0.788,
+   "120 s": 0.788,
+   "whole recording": 0.788
   },
   "mean 2-5": {
-   "30 s": 0.812,
-   "60 s": 0.8695,
-   "120 s": 0.8695,
-   "whole recording": 0.8695
+   "30 s": 0.8112,
+   "60 s": 0.8686,
+   "120 s": 0.8686,
+   "whole recording": 0.8686
   }
  },
  "COMPOSITE|n_estimate_correct": {
@@ -399,10 +469,10 @@
    "whole recording": 1.0
   },
   "3": {
-   "30 s": 0.7,
-   "60 s": 0.45,
-   "120 s": 0.45,
-   "whole recording": 0.45
+   "30 s": 0.725,
+   "60 s": 0.5,
+   "120 s": 0.5,
+   "whole recording": 0.5
   },
   "4": {
    "30 s": 0.3,
@@ -417,40 +487,40 @@
    "whole recording": 0.0
   },
   "mean 2-5": {
-   "30 s": 0.4875,
-   "60 s": 0.4625,
-   "120 s": 0.4625,
-   "whole recording": 0.4625
+   "30 s": 0.4938,
+   "60 s": 0.475,
+   "120 s": 0.475,
+   "whole recording": 0.475
   }
  },
  "pseudo": [
   {
    "keep_most_confident": 1.0,
-   "composite_accuracy": 0.8996282527881041,
-   "composite_chance": 0.28723667905824035,
-   "real_tracks": 3669,
-   "real_windows": 61940
+   "composite_accuracy": 0.9059500959692899,
+   "composite_chance": 0.28787587971849005,
+   "real_tracks": 3615,
+   "real_windows": 61855
   },
   {
    "keep_most_confident": 0.75,
-   "composite_accuracy": 0.9429280397022333,
-   "composite_chance": 0.30554177005789906,
-   "real_tracks": 2860,
-   "real_windows": 49242
+   "composite_accuracy": 0.9411764705882353,
+   "composite_chance": 0.3040920716112532,
+   "real_tracks": 2800,
+   "real_windows": 48857
   },
   {
    "keep_most_confident": 0.5,
-   "composite_accuracy": 0.9553903345724907,
-   "composite_chance": 0.31710037174721184,
-   "real_tracks": 2032,
-   "real_windows": 35678
+   "composite_accuracy": 0.9655172413793104,
+   "composite_chance": 0.31845466155810975,
+   "real_tracks": 2015,
+   "real_windows": 35685
   },
   {
    "keep_most_confident": 0.25,
-   "composite_accuracy": 0.9777777777777777,
-   "composite_chance": 0.3344444444444444,
-   "real_tracks": 1277,
-   "real_windows": 22323
+   "composite_accuracy": 0.9770992366412213,
+   "composite_chance": 0.339058524173028,
+   "real_tracks": 1236,
+   "real_windows": 21847
   }
  ]
 }

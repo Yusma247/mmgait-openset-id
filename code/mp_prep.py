@@ -58,9 +58,38 @@ def pack(results, out):
     print(f"{out}: {len(results)} recordings, {len(srec)} segments, {nfr} frames, {npts} points")
 
 
+class _Lazy(dict):
+    """dict of npz arrays, each read from disk the first time it is used (saves RAM in worker pools)."""
+    def __init__(self, path):
+        super().__init__(); self._f = np.load(path, allow_pickle=False)
+
+    def __missing__(self, k):
+        v = self._f[k]; self[k] = v; return v
+
+    def keys(self):
+        return self._f.files
+
+    def __contains__(self, k):
+        return k in self._f.files
+
+    def __iter__(self):
+        return iter(self._f.files)
+
+    def __len__(self):
+        return len(self._f.files)
+
+    def get(self, k, default=None):
+        return self[k] if k in self else default
+
+    def items(self):                                  # loads every array
+        return [(k, self[k]) for k in self._f.files]
+
+    def values(self):
+        return [self[k] for k in self._f.files]
+
+
 def load(path):
-    d = np.load(path, allow_pickle=False)
-    return {k: d[k] for k in d.files}
+    return _Lazy(path)
 
 
 def main():

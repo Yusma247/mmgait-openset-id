@@ -12,7 +12,6 @@ from multiprocessing import Pool
 import numpy as np
 from sklearn.cluster import DBSCAN, KMeans
 
-import mp_composite as C
 import mp_prep
 import mp_tracker as TR
 import mp_tune_tracker as TT

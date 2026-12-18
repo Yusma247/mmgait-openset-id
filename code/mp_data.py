@@ -1,7 +1,7 @@
 """Windows over tracked person-frames (prepared_pg_tracks_*.npz from mp_scenes.py)
 and the GPU-side input preparation for the ablation variants.
 
-Variants (cumulative):
+Variants (0-3 build on each other; 4-8 are separate recipes described per line):
   0  x, y, z, doppler                     (same 4 channels as the earlier work)
   1  + log intensity                      (5 channels)
   2  + point flow: Doppler change to the nearest point of the next frame (HDNet)
@@ -14,13 +14,15 @@ Variants (cumulative):
        direction and line of sight, floored at 0.3), and that |cos| is a 6th channel (how reliable it is)
   7  FUSED radars only (band "fused", mp_fusion.py): variant 4 + which radar each point came from
        (0 = 77 GHz, 1 = 60 GHz; Doppler is radial to that radar)
-  3  + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
+  3  variant 2 + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
        stray points from another person near this one (training only)
+  8  variant 4 + the frame's mean Doppler as an extra channel, NOT centred. Every other variant subtracts
+       the frame mean from every channel, which removes the bulk radial (walking) speed
 
-All variants: per frame, resample to 64 points the same way pg_prep.py does (every
-real point once, then repeats), then subtract the frame mean on every channel;
+All variants: per frame, resample to the stored number of points (64, or --np in mp_scenes.py) the way
+pg_prep.py does (every real point once, then repeats), then subtract the frame mean on every channel;
 training adds the same yaw (+-15 deg) / mirror augmentation as data.WindowSet.
-Everything runs batched on the GPU (the npz frames are pre-padded to 64 points).
+Everything runs batched on the GPU (the npz frames are pre-padded).
 """
 import math
 
@@ -30,10 +32,11 @@ import torch
 from data import NSTEPS
 
 STEP = 10
-AUG_VARIANTS = (3, 4, 5, 6, 7)      # training-time sparsity augmentation
+AUG_VARIANTS = (3, 4, 5, 6, 7, 8)      # training-time sparsity augmentation
 FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6, 7: 6}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6, 7: 6, 8: 6}
+SPEED_VARIANTS = (8,)
 SOURCE_VARIANTS = (7,)
 HEADING_VARIANTS = (6,)
 MIN_COS = 0.3       # |cos| floor when converting radial Doppler to speed along the walking direction
@@ -126,7 +129,15 @@ def prepare(x, cnt, variant, train, gen=None):
         valid = torch.where(ok, keep, valid)
 
     # resample: valid points first in random order, then cyclic repeats (pg_prep style)
-    key = rnd(B, T_, N) + (~valid).float() * 2
+    if train:
+        key = rnd(B, T_, N)
+    else:
+        # evaluation: a pseudo-random order computed from each point's own values, so a window is resampled
+        # the same way whatever script, batch or device scores it (with the global RNG, two evaluations of
+        # one model differed by ~0.01 in set recall, up to 0.03 for one N)
+        h = (x[..., :4].float() * torch.tensor([12.9898, 78.233, 37.719, 4.581], device=dev)).sum(-1)
+        key = torch.frac(torch.sin(h) * 43758.5453).abs()
+    key = key + (~valid).float() * 2
     order = key.argsort(-1)
     n = valid.sum(-1, keepdim=True).clamp(min=1)
     j = torch.arange(N, device=dev)[None, None] % n
@@ -165,7 +176,10 @@ def prepare(x, cnt, variant, train, gen=None):
     if variant >= 1:
         feats.append(torch.log1p(x[..., 4:5].clamp(min=0)))
     f = torch.cat(feats, -1)
+    bulk = f[..., 3:4].mean(2, keepdim=True).expand(-1, -1, N, -1)      # frame-mean Doppler (walking speed)
     f = f - f.mean(2, keepdim=True)
+    if variant in SPEED_VARIANTS:
+        f = torch.cat([f, bulk], -1)
     if variant in HEADING_VARIANTS or variant in SOURCE_VARIANTS:
         f = torch.cat([f, x[..., 5:6]], -1)              # reliability / radar-source channel, not centred
     if variant in FLOW_VARIANTS:

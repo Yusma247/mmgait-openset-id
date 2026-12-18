@@ -20,7 +20,7 @@ Metrics per chunk:
   win_acc     share of windows whose identity equals the window's true person (composite)
 Chance level for set_hit / win_hit ~ N / #classes.
 
-Writes results/runs_mp/eval_<tracker>_<band>_v<variant>_s<seed>.json
+Writes results/runs_mp/eval_<tracker>_<tag>.json for model_<tag>.pt
 """
 import argparse, json, os
 
@@ -30,15 +30,13 @@ from scipy.optimize import linear_sum_assignment
 
 import mp_data as M
 import paths
-from model import build_net
+from mp_core import chunk_ids, window_logp
 
 REPAIR_WINDOWS = 3
 EMA = 0.7
 SHARED_MAX = 0.3
-SCALE = 16.0
 GALLERY = 10          # paper-comparable setting: pick among 10 people, the true ones plus random others
 GALLERY_DRAWS = 20
-CHUNK_S = 30.0
 MIN_CHUNK_WINDOWS = 3
 
 
@@ -106,31 +104,19 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(a.model, map_location="cpu")
     arch = ck.get("arch", "pointnet-tcn")
-    net = build_net(arch, emb_dim=ck["emb"], cin=ck["cin"]); net.load_state_dict(ck["net"]); net.to(dev).eval()
-    W = torch.nn.functional.normalize(ck["W"], dim=1).numpy()
-    classes = list(ck["classes"]); cidx = {c: i for i, c in enumerate(classes)}
-
     T = M.load(a.tracks)
     F = M.Frames(T, dev)
     sel = np.where((T["trk_band"] == ck["band"]) & (T["trk_kind"] > 0))[0]
     win = M.build_windows(T, sel)
-    zs = []
-    with torch.no_grad():
-        for i in range(0, len(win), 512):
-            x, c = F.gather(win[i:i + 512, 1])
-            zs.append(net(M.prepare(x, c, ck["variant"], train=False)).cpu().numpy())
-    z = np.concatenate(zs)
-    cos = z @ W.T
-    logp = SCALE * cos - np.log(np.exp(SCALE * cos).sum(1, keepdims=True))
-    top1 = np.array(classes)[cos.argmax(1)]
+    logp, classes, ck = window_logp(a.model, T, F, win, dev)          # shared, cached (mp_core)
+    cidx = {c: i for i, c in enumerate(classes)}
+    top1 = np.array(classes)[logp.argmax(1)]
     wtrue = M.window_labels(T, win, true_frames=True)     # -1 for real scenes
     wscene = T["trk_scene"][win[:, 0]]
     # evaluation unit = 30 s chunk of a scene (recordings last minutes and tracks
     # break and restart, so one-to-one assignment only makes sense among tracks
     # alive at the same time)
-    wt = T["t"][win[:, 1]]
-    t0 = {s_: wt[wscene == s_].min() for s_ in np.unique(wscene)}
-    wchunk = np.array([int((t - t0[s_]) // CHUNK_S) for t, s_ in zip(wt, wscene)])
+    wscene, wchunk = chunk_ids(T, win)
     unit_key = wscene.astype(np.int64) * 10000 + wchunk
 
     modes = {"window": None, "track": None, "assign": (False, False), "assign+repair": (True, False),
@@ -184,8 +170,10 @@ def main():
                 r["win_acc"] = float((pred[used] == wtrue[ws][used]).mean()) if used.any() else np.nan
             rows.append(r)
 
-    out = os.path.join(a.out, f"eval_{tracker}_{ck['band']}_v{ck['variant']}_s{ck['seed']}"
-                       + ("" if arch == "pointnet-tcn" else f"_{arch}") + ".json")
+    # named after the full model tag (recipe suffixes included), so evaluations of different recipes never
+    # overwrite each other: model_<tag>.pt -> eval_<tracker>_<tag>.json
+    tag = os.path.basename(a.model)[:-3].removeprefix("model_")
+    out = os.path.join(a.out, f"eval_{tracker}_{tag}.json")
     json.dump(dict(model=os.path.basename(a.model), tracker=tracker, band=ck["band"], variant=ck["variant"],
                    seed=ck["seed"], arch=arch, n_classes=len(classes), rows=rows), open(out, "w"), indent=0, default=float)
     # short summary

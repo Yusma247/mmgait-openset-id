@@ -15,7 +15,6 @@ Pass --model with a model trained on Colab for meaningful panel 2-4; the default
 model, so the panels are labelled "demo weights" (the mechanics are real, the learned meaning is not).
 """
 import argparse
-import os
 
 import matplotlib
 matplotlib.use("Agg")

@@ -19,25 +19,8 @@ from scipy.optimize import linear_sum_assignment
 
 import mp_data as M
 import paths
-from model import build_net
 
-SCALE = 16.0
-CHUNK_S = 30.0
-MIN_CHUNK_WINDOWS = 3
-
-
-def window_logp(path, T, F, win, dev):
-    ck = torch.load(path, map_location="cpu")
-    net = build_net(ck.get("arch", "pointnet-tcn"), emb_dim=ck["emb"], cin=ck["cin"])
-    net.load_state_dict(ck["net"]); net.to(dev).eval()
-    W = torch.nn.functional.normalize(ck["W"], dim=1).numpy()
-    zs = []
-    with torch.no_grad():
-        for i in range(0, len(win), 512):
-            x, c = F.gather(win[i:i + 512, 1])
-            zs.append(net(M.prepare(x, c, ck["variant"], train=False)).cpu().numpy())
-    cos = np.concatenate(zs) @ W.T
-    return SCALE * cos - np.log(np.exp(SCALE * cos).sum(1, keepdims=True)), list(ck["classes"]), ck
+from mp_core import MIN_CHUNK_WINDOWS, chunk_ids, window_logp
 
 
 def aggregate(lp, cnt, how):
@@ -135,9 +118,7 @@ def main():
                            wrong_mixed_share=float((wrong.purity < 0.9).mean()) if len(wrong) else None)
 
     # ---- C: aggregation variants ----------------------------------------------------
-    wt = T["t"][win[:, 1]]
-    t0 = {s_: wt[scene == s_].min() for s_ in np.unique(scene)}
-    chunk = np.array([int((t - t0[s_]) // CHUNK_S) for t, s_ in zip(wt, scene)])
+    scene, chunk = chunk_ids(T, win)
     ukey = scene.astype(np.int64) * 10000 + chunk
     out = []
     for key in np.unique(ukey):

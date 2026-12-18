@@ -14,27 +14,20 @@ import argparse, json, os
 import numpy as np
 import pandas as pd
 import torch
-from scipy.optimize import linear_sum_assignment
 
 import mp_data as M
 import paths
-from mp_error_analysis import CHUNK_S, window_logp
+from mp_core import CHUNK_S, assign, group_half, window_logp
 
 MAX_UNITS = 6
 MIN_WIN = 3
 
 
 def cached_logp(model, tracks, dev):
-    cache = paths.RESULTS / "runs_mp" / ("cache_real_" + os.path.basename(model).replace(".pt", ".npz"))
     T = M.load(tracks)
     band = torch.load(model, map_location="cpu")["band"]
     win = M.build_windows(T, np.where((T["trk_band"] == band) & (T["trk_kind"] == 2))[0])
-    if cache.exists():
-        d = np.load(cache)
-        if len(d["lp"]) == len(win):
-            return T, win, d["lp"], list(d["classes"])
-    lp, classes, _ = window_logp(model, T, M.Frames(T, dev), win, dev)
-    np.savez(cache, lp=lp.astype(np.float32), classes=np.array(classes))
+    lp, classes, _ = window_logp(model, T, M.Frames(T, dev), win, dev)     # cached in results/cache
     return T, win, lp, classes
 
 
@@ -64,8 +57,8 @@ def main():
             units = sorted([u for u in units if len(u) >= MIN_WIN], key=len, reverse=True)[:MAX_UNITS]
             if not units:
                 continue
-            C = np.stack([lp[u].mean(0) for u in units])
-            for i, j in zip(*linear_sum_assignment(-C)):
+            ids, _ = assign(units, lp, np.arange(len(classes)))
+            for i, j in ids.items():
                 V[k, j] += len(units[i]); named[k, j] = 1
             # track-count estimate: median number of tracks alive per second (as in mp_inference.py)
             alive = pd.Series(win[wc, 0]).groupby(np.round(wt[wc]).astype(int)).nunique()
@@ -87,35 +80,37 @@ def main():
             k = est(sp, rule, th)
             top = set(np.argsort(-sp["votes"])[:k].tolist())
             hit = len(sp["true"] & top)
-            r.append(dict(n=sp["n"], n_ok=float(k == sp["n"]), n_err=k - sp["n"],
+            r.append(dict(scene=sp["scene"], n=sp["n"], n_ok=float(k == sp["n"]), n_err=k - sp["n"],
                           recall=hit / max(len(sp["true"]), 1), precision=hit / k))
-        return pd.DataFrame(r)
+        # mean per scene first, then per N (as mp_inference.py), so long recordings do not dominate
+        return pd.DataFrame(r).groupby(["n", "scene"]).mean().reset_index()
 
-    even = [s for s in spans if s["scene"] % 2 == 0 and s["n"] >= 2]
-    odd = [s for s in spans if s["scene"] % 2 == 1 and s["n"] >= 2]
+    # two-fold, GROUP-disjoint: thresholds tuned on one half of the groups are tested on the other half and
+    # vice versa (re-recordings of a group never sit on both sides), and the two test halves are pooled
+    half = group_half(T)
+    folds = [[sp for sp in spans if half[sp["scene"]] == h and sp["n"] >= 2] for h in (0, 1)]
     grids = {"rel": np.round(np.arange(0.05, 0.8, 0.05), 2), "chunks": np.round(np.arange(0.1, 1.0, 0.05), 2)}
-    choice = {"track count": None}
+    choice = {"track count": [None, None]}
     for rule, grid in grids.items():
-        # tune on even scenes: maximise the share of spans with the right N (ties: higher F1)
-        best = max(grid, key=lambda th: (score(even, rule, th).n_ok.mean(),
-                                         score(even, rule, th)[["recall", "precision"]].mean().mean()))
-        choice[rule] = float(best)
-    print(f"{os.path.basename(a.model)}: {len(even)} even / {len(odd)} odd spans of {a.span:g} s; "
-          f"thresholds tuned on even: {choice}")
+        # maximise the share of scenes with the right N (ties: higher mean of recall and precision)
+        choice[rule] = [float(max(grid, key=lambda th: (score(f, rule, th).n_ok.mean(),
+                                                        score(f, rule, th)[["recall", "precision"]].mean().mean())))
+                        for f in folds]
+    print(f"{os.path.basename(a.model)}: {len(folds[0])} / {len(folds[1])} spans of {a.span:g} s in the two group halves; "
+          f"thresholds (tuned on half 0, half 1): {choice}")
     out = {}
     for rule, th in choice.items():
-        d = score(odd, rule, th)
+        d = pd.concat([score(folds[1 - h], rule, th[h]) for h in (0, 1)])     # tuned on h, tested on the other
         g = d.groupby("n")[["n_ok", "n_err", "recall", "precision"]].mean()
         g.loc["mean 2-5"] = g.mean()
-        print(f"\nODD scenes, N from {rule}" + (f" (threshold {th})" if th is not None else ""))
+        print(f"\nHELD-OUT groups, N from {rule}" + (f" (thresholds {th})" if th[0] is not None else ""))
         print(g.round(3).to_string())
         out[rule] = dict(threshold=th, table=g.round(4).to_dict())
-    d = score(odd, "rel", 0)  # reference: true N
     ref = []
-    for sp in odd:
+    for sp in folds[0] + folds[1]:
         top = set(np.argsort(-sp["votes"])[:sp["n"]].tolist())
-        ref.append(dict(n=sp["n"], recall=len(sp["true"] & top) / max(len(sp["true"]), 1)))
-    g = pd.DataFrame(ref).groupby("n").recall.mean()
+        ref.append(dict(scene=sp["scene"], n=sp["n"], recall=len(sp["true"] & top) / max(len(sp["true"]), 1)))
+    g = pd.DataFrame(ref).groupby(["n", "scene"]).recall.mean().groupby("n").mean()
     print("\nreference, TRUE N given: recall by N " + " ".join(f"{v:.3f}" for v in g.values) + f"  mean {g.mean():.3f}")
     out["true N recall"] = g.round(4).to_dict()
     json.dump(out, open(paths.RESULTS / "mp_count_evidence.json", "w"), indent=1, default=float)

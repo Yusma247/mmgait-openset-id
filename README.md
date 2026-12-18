@@ -176,7 +176,15 @@ every option in `--arch`.
 Code lives in the `mp_*.py` files in [code/](code/). The Colab notebook
 [colab_multiperson.ipynb](code/colab_multiperson.ipynb) runs training, the ablation ladder, the
 loss and architecture comparisons and a cross-room test. The run log is in
-[RESEARCH_LOG.md](RESEARCH_LOG.md).
+[RESEARCH_LOG.md](RESEARCH_LOG.md); the current numbers are collected in
+[results/SUMMARY.md](results/SUMMARY.md) (`python code/mp_summary.py` rebuilds it).
+
+**Caveat for every multi-person number:** validation walks are the last 15% of each person's own
+solo recordings, from the same day, room and clothes as the training walks. The scores measure
+recognition *within a session*. The data has two rooms, and 41 of the 48 people walked alone in
+one room only, so room and identity are confounded. Only 7 people walked in both rooms; for them,
+a model that never saw them in the test room scores 0.05-0.23 per window (chance about 0.02), from
+too few recordings to separate a room effect from a session effect.
 
 ## Repo layout
 

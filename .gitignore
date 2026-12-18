@@ -50,3 +50,11 @@ __pycache__/
 /results/runs_mp_xroom/*.pt
 /results/runs_mp_stab/*.pt
 /results/runs_mp_loss/*.pt
+/results/cache/
+/results/run_mp_xroom/*.pt
+/results/run_mp_xroom/*.npz
+/results/runs_mp_loss/*.npz
+/results/_ref_*.json
+/results/_regress_*.log
+/results/_*.log
+/results/*.log

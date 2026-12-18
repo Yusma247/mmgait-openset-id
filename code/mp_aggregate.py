@@ -51,13 +51,17 @@ def main():
             continue                      # architecture screen runs are summarised by mp_arch_screen.py
         for r in e["rows"]:
             rows.append(dict(r, tracker=e["tracker"], band=e["band"], variant=e["variant"],
-                             seed=e["seed"], n_classes=e["n_classes"]))
+                             seed=e["seed"], n_classes=e["n_classes"],
+                             tag=os.path.basename(e.get("model", "model_?.pt"))[:-3].removeprefix("model_")))
     if not rows:
         raise SystemExit("no eval_*.json in results/runs_mp - run mp_eval.py first")
     df = pd.DataFrame(rows)
-    vals = pd.DataFrame([v for v in (json.load(open(f)) for f in glob.glob(str(paths.RUNS_MP / "model_*.json")))
+    vals = pd.DataFrame([dict(v, tag=os.path.basename(f)[:-5].removeprefix("model_"))
+                         for f, v in ((f, json.load(open(f))) for f in glob.glob(str(paths.RUNS_MP / "model_*.json")))
                          if v.get("arch", "pointnet-tcn") == "pointnet-tcn"
                          and not v.get("args", {}).get("exclude_people") and not v.get("args", {}).get("hold_room")])
+    if len(vals):                         # evaluations are matched to their model by the full tag (recipe included)
+        df = df[df.tag.isin(set(vals.tag))]
 
     if not A.keep_stalled and len(vals):
         bad = vals[(vals.val_acc < 0.1) | (vals.get("verdict", "") == "stalled")]
@@ -65,9 +69,20 @@ def main():
             print("dropped stalled runs (use --keep-stalled to include):")
             for _, b in bad.iterrows():
                 print(f"  {b['band']} v{b['variant']} s{b['seed']}  val_acc {b['val_acc']:.3f}")
-            key = set(zip(bad.band, bad.variant, bad.seed))
-            vals = vals[[k not in key for k in zip(vals.band, vals.variant, vals.seed)]]
-            df = df[[k not in key for k in zip(df.band, df.variant, df.seed)]]
+            vals = vals[~vals.tag.isin(set(bad.tag))]
+            df = df[~df.tag.isin(set(bad.tag))]
+
+    # recipe check: the ladder only compares like with like if every run used the same loss
+    if len(vals):
+        vals = vals.assign(loss=[(a if isinstance(a, dict) else {}).get("loss", "arcface")
+                                for a in (vals["args"] if "args" in vals else [None] * len(vals))])
+        print("loss recipe per band / variant:")
+        for (b, v), g in vals.groupby(["band", "variant"]):
+            losses = sorted(set(g.loss))
+            print(f"  {b} v{v}: {', '.join(losses)}" + ("   <- MIXED RECIPES, means are not comparable"
+                                                      if len(losses) > 1 else ""))
+        if vals.loss.nunique() > 1:
+            print("WARNING: runs in results/runs_mp use different losses; the ladder mixes recipes")
 
     # per seed: mean over scenes, then mean +- std over seeds
     real = df[(df.kind == 2) & (df.n_known == df.n)]

@@ -18,8 +18,10 @@ from model import ArcFace, ARCHS, build_net
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
+ap.add_argument("--suffix", default="", help="appended to the run name, e.g. _np128 when --tracks is a "
+                "different build of the same band (otherwise the run would overwrite / be skipped as the default one)")
 ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar", "fused"], required=True)
-ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4, 5, 6, 7], required=True)
+ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4, 5, 6, 7, 8], required=True)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=20)
 ap.add_argument("--batch", type=int, default=64)
@@ -50,7 +52,7 @@ ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "") + ("_pl" if A.pseudo else "")
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "") + ("_pl" if A.pseudo else "") + A.suffix
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -162,6 +164,12 @@ if ckpt_path and os.path.exists(ckpt_path):
     net.load_state_dict(ck_["net"]); head.load_state_dict(ck_["head"]); opt.load_state_dict(ck_["opt"])
     sched.load_state_dict(ck_["sched"])
     start_ep, log, notes, best_val, since_best = ck_["epoch"], ck_["log"], ck_["notes"], ck_["best_val"], ck_["since_best"]
+    if "rng_np" in ck_:                  # checkpoints from older code have no random states
+        r_ = ck_["rng_np"]; np.random.set_state((r_[0], np.array(r_[1], np.uint32), r_[2], r_[3], r_[4]))
+        gen.set_state(ck_["rng_gen"].cpu())                # generator states are CPU byte tensors
+        torch.set_rng_state(ck_["rng_torch"].cpu())
+        if dev.type == "cuda" and ck_["rng_cuda"]:
+            torch.cuda.set_rng_state_all([t.cpu() for t in ck_["rng_cuda"]])
     print(f"[mp_train {tag}] resuming from epoch {start_ep} (checkpoint {ckpt_path})", flush=True)
 for ep in range(start_ep, A.epochs):
     net.train(); head.train()
@@ -208,8 +216,14 @@ for ep in range(start_ep, A.epochs):
         print(f"[mp_train {tag}]   !! {m}", flush=True)
     if ckpt_path:
         os.makedirs(A.ckpt_dir, exist_ok=True)
+        st = np.random.get_state()
         torch.save(dict(net=net.state_dict(), head=head.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
-                        epoch=ep + 1, log=log, notes=notes, best_val=best_val, since_best=since_best), ckpt_path + ".tmp")
+                        epoch=ep + 1, log=log, notes=notes, best_val=best_val, since_best=since_best,
+                        # random states, so a resumed run follows the same path as an uninterrupted one
+                        # (numpy state as plain lists: loads with torch.load(weights_only=True))
+                        rng_np=[st[0], st[1].tolist(), int(st[2]), int(st[3]), float(st[4])],
+                        rng_gen=gen.get_state(), rng_torch=torch.get_rng_state(),
+                        rng_cuda=torch.cuda.get_rng_state_all() if dev.type == "cuda" else []), ckpt_path + ".tmp")
         os.replace(ckpt_path + ".tmp", ckpt_path)
     if A.abort_on_stall and any(m.startswith("STALLED") for m in msgs):
         aborted = True
@@ -220,7 +234,8 @@ if aborted:
     log[-1].update(val_acc=acc, val_auroc=auroc)
 last = {m.split(":")[0] for e, m in notes if e >= len(log) - 3}
 verdict = ("short" if len(log) <= A.stall_epoch and not aborted else
-           "stalled" if "STALLED" in last or log[-1]["val_acc"] < max(0.08, 4 * chance) else
+           "stalled" if "STALLED" in last or log[-1]["val_acc"] < max(0.08, 4 * chance)
+           or (log[-1]["val_acc"] < 0.3 and log[-1]["collapse"] > 0.9) else
            "overfit" if "OVERFIT" in last or log[-1]["train_acc"] - log[-1]["val_acc"] > 0.35 else
            "underfit" if "UNDERFIT" in last else "healthy")
 advice = dict(short=f"only {len(log)} epochs ran (need > {A.stall_epoch} to judge); not a real verdict, run the full 20",

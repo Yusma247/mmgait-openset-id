@@ -27,7 +27,8 @@ _ap.add_argument("--mp-data", action="store_true",
 _A = _ap.parse_args()
 if _A.mp_fused:
     OUT = paths.PROJECT / "mmgait10_mp_fused.zip"
-    INCLUDE = ["prepared_pg_tracks_fused.npz"]
+    INCLUDE = ["prepared_pg_tracks_fused.npz"] + (["prepared_pg_tracks_fused128.npz"]   # 128-point build, if made
+                                                  if (paths.PROJECT / "prepared_pg_tracks_fused128.npz").exists() else [])
 elif _A.mp_data:
     OUT = paths.PROJECT / "mmgait10_mp_data.zip"
     INCLUDE = ["prepared_pg_tracks_full.npz", "prepared_pg_tracks_simple.npz"]

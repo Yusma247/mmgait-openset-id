@@ -1,8 +1,9 @@
 """Pseudo-labels from the real multi-person recordings (no new data collection).
 
 Each recording lists WHO is present. In every 30 s chunk the tracks are named one-to-one using
-only those people, and the most confident names become training labels. Only EVEN-numbered
-scenes are used, so the odd-numbered ones stay a clean test set (mp_inference.py --scenes odd).
+only those people, and the most confident names become training labels. Only groups in half 0 of
+mp_core.group_half are used (every re-recording of a group falls in the same half), so half 1 stays a clean
+test set (mp_inference.py --scenes odd).
 
 python mp_pseudo.py --model model.pt [--model other.pt] --keep 0.5 --out pseudo_77.npz
 """
@@ -13,8 +14,7 @@ import torch
 
 import mp_data as M
 import paths
-from mp_error_analysis import CHUNK_S, MIN_CHUNK_WINDOWS, window_logp
-from mp_inference import assign
+from mp_core import CHUNK_S, MIN_CHUNK_WINDOWS, assign, chunk_units, group_half, window_logp
 
 
 def main():
@@ -27,12 +27,13 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     T = M.load(a.tracks); F = M.Frames(T, dev)
     band = torch.load(a.model[0], map_location="cpu")["band"]
-    scene_ok = (T["trk_scene"] % 2 == 0)
+    scene_ok = group_half(T)[T["trk_scene"]] == 0
     win = M.build_windows(T, np.where((T["trk_band"] == band) & (T["trk_kind"] == 2) & scene_ok)[0])
-    lps = []
+    lps, classes = [], None
     for m in a.model:
-        lp, classes, _ = window_logp(m, T, F, win, dev)
-        lps.append(lp)
+        lp, cl, _ = window_logp(m, T, F, win, dev)
+        assert classes is None or cl == classes, f"{m}: identity order differs from the first model's"
+        lps.append(lp); classes = cl
     lp = np.mean(lps, 0)
     cidx = {c: i for i, c in enumerate(classes)}
     scene = T["trk_scene"][win[:, 0]]
@@ -48,8 +49,9 @@ def main():
             wc = ws[chunk == c]
             if len(wc) < MIN_CHUNK_WINDOWS:
                 continue
-            units = [wc[win[wc, 0] == k] for k in np.unique(win[wc, 0])]
-            units = sorted(units, key=len, reverse=True)[:len(cols)]
+            units = chunk_units(win, wc, len(cols), MIN_CHUNK_WINDOWS)     # same unit rule as the other scripts
+            if not units:
+                continue
             ids, C = assign(units, lp, cols)
             for u, pid in ids.items():
                 if len(units[u]) < MIN_CHUNK_WINDOWS:
