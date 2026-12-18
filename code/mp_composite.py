@@ -16,7 +16,7 @@ the saturation the audit measured in real multi-person scenes.
 import numpy as np
 
 VAL_FRAC = 0.15
-POINT_CAP = {"77Ghz_radar": 64, "60Ghz_radar": 100}
+POINT_CAP = {"77Ghz_radar": 64, "60Ghz_radar": 100, "fused": 164}
 
 
 def rec_frame_index(S, r):

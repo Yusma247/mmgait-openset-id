@@ -1,0 +1,12 @@
+C:\Users\YUSMA\AppData\Local\Programs\Python\Python311\Lib\site-packages\numpy\_core\fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\YUSMA\AppData\Local\Programs\Python\Python311\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+cross-room accuracy (held-out room, 48 identities, chance ~0.02); (n) = number of decisions
+model                                                     1 win          5 win         10 win         30 win          track      recording
+model_77Ghz_radar_v4_s0_hold-room1_cosface.pt      0.059 (3399)   0.089 ( 482)   0.047 (  43)     nan (   0)   0.057 ( 488)   0.071 (  14)
+model_77Ghz_radar_v4_s0_hold-room2_cosface.pt      0.078 (3638)   0.101 ( 497)   0.055 (  55)     nan (   0)   0.080 ( 502)   0.071 (  14)
+model_77Ghz_radar_v6_s0_hold-room1_cosface.pt      0.065 (3399)   0.077 ( 482)   0.047 (  43)     nan (   0)   0.068 ( 488)   0.071 (  14)
+model_77Ghz_radar_v6_s0_hold-room2_cosface.pt      0.101 (3638)   0.143 ( 497)   0.036 (  55)     nan (   0)   0.120 ( 502)   0.143 (  14)
+
+window hop = 1 s, so K windows cover about K+2 s; 'recording' = all of a person's held-out walk

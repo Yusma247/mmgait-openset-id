@@ -21,10 +21,14 @@ import paths
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--mp", action="store_true", help="multi-person bundle (code + data)")
+_ap.add_argument("--mp-fused", action="store_true", help="fused-radar data only (mmgait10_mp_fused.zip)")
 _ap.add_argument("--mp-data", action="store_true",
                  help="multi-person DATA only (upload once; the notebook gets code from GitHub)")
 _A = _ap.parse_args()
-if _A.mp_data:
+if _A.mp_fused:
+    OUT = paths.PROJECT / "mmgait10_mp_fused.zip"
+    INCLUDE = ["prepared_pg_tracks_fused.npz"]
+elif _A.mp_data:
     OUT = paths.PROJECT / "mmgait10_mp_data.zip"
     INCLUDE = ["prepared_pg_tracks_full.npz", "prepared_pg_tracks_simple.npz"]
     for _f in INCLUDE:
@@ -59,6 +63,6 @@ with zipfile.ZipFile(OUT) as z:
     names = z.namelist()
     print(f"{len(names)} entries, e.g.: {names[:3]}")
     assert all("\\" not in n for n in names), "backslash leaked into an entry name"
-    if not _A.mp_data:
+    if not (_A.mp_data or _A.mp_fused):
         assert any(n == "code/data.py" for n in names), "code/data.py missing from the zip"
 print("looks correct: forward-slash paths, code/ nests properly.")

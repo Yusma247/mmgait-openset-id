@@ -37,23 +37,34 @@ NP = 64
 COMP_SCENES = 20          # composite scenes per band per N
 COMP_FRAMES = 600         # 60 s each
 S1 = SM = CFG = None
+BANDS = ("77Ghz_radar", "60Ghz_radar")
 
 
-def _init(cfg):
-    """cfg: one tracker config for both bands, or {band: config} (mp_tracker_best.json)."""
-    global S1, SM, CFG
-    S1 = mp_prep.load(paths.PG_RAW_SINGLE)
-    SM = mp_prep.load(paths.PG_RAW_MULTI)
-    bands = ("77Ghz_radar", "60Ghz_radar")
-    per = cfg if all(b in cfg for b in bands) else {b: cfg for b in bands}
-    CFG = {b: T.TrackerConfig(**per[b]) for b in bands}
+class _Lazy(dict):
+    """Loads an npz array the first time it is used (workers only load what their jobs touch;
+    the main process only ever reads the small per-recording metadata)."""
+    def __init__(self, path):
+        super().__init__(); self._f = np.load(path, allow_pickle=False)
+
+    def __missing__(self, k):
+        v = self._f[k]; self[k] = v; return v
+
+
+def _init(cfg, raw_single=None, raw_multi=None, bands=None):
+    """cfg: one tracker config for all bands, or {band: config} (mp_tracker_best.json)."""
+    global S1, SM, CFG, BANDS
+    BANDS = tuple(bands) if bands else BANDS
+    S1 = _Lazy(raw_single or paths.PG_RAW_SINGLE)
+    SM = _Lazy(raw_multi or paths.PG_RAW_MULTI)
+    per = cfg if all(b in cfg for b in BANDS) else {b: cfg for b in BANDS}
+    CFG = {b: T.TrackerConfig(**per[b]) for b in BANDS}
 
 
 def _pad(p, rng):
     n = len(p)
     if n > NP:
         p = p[rng.choice(n, NP, replace=False)]; n = NP
-    out = np.zeros((NP, 5), np.float32)
+    out = np.zeros((NP, p.shape[1]), np.float16)
     out[:n] = p
     return out, n
 
@@ -107,7 +118,7 @@ def job_composite(args):
     rng = np.random.default_rng(1000 * n + k + (0 if band.startswith("77") else 500))
     room = ["room1", "room2"][k % 2]
     recs = C.pick_people(S1, band, room, n, rng)
-    fr, ts, lab = C.make_composite(S1, recs, COMP_FRAMES, rng, cap=C.POINT_CAP[band])
+    fr, ts, lab = C.make_composite(S1, recs, COMP_FRAMES, rng, cap=C.POINT_CAP.get(band))
     ids, _, shared = T.run(fr, ts, CFG[band])
     tracks = _tracks_from_run(fr, ts, ids, shared, lab)
     people = sorted(int(S1["rec_label"][r]) for r in recs)
@@ -132,6 +143,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0,
                     help="smoke test: only this many recordings/segments/scenes of each kind")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--raw-single", default=None, help="default prepared_pg_raw_single.npz")
+    ap.add_argument("--raw-multi", default=None, help="default prepared_pg_raw_multi.npz")
+    ap.add_argument("--bands", default="77Ghz_radar,60Ghz_radar", help="e.g. fused (mp_fusion.py raw)")
     ap.add_argument("--no-single", action="store_true",
                     help="skip training data (e.g. for the 'simple' tracker eval file)")
     a = ap.parse_args()
@@ -162,15 +176,16 @@ def main():
             sc[k].append(v)
         return len(sc["kind"]) - 1
 
-    with Pool(a.workers, initializer=_init, initargs=(cfg,)) as pool:
-        _init(cfg)
+    init = (cfg, a.raw_single, a.raw_multi, a.bands.split(","))
+    with Pool(a.workers, initializer=_init, initargs=init) as pool:
+        _init(*init)
         if not a.no_single:
             for r, pieces in pool.imap(job_single, lim(range(len(S1["rec_file"])))):
                 s = add_scene(0, S1["rec_device"][r], 1, S1["rec_route"][r], S1["rec_room"][r], S1["rec_ids"][r])
                 for split, seq in pieces:
                     add_track(seq, 0, S1["rec_device"][r], int(S1["rec_label"][r]), split, s)
             print(f"single: {len(tk['kind'])} track pieces, {len(X)} frames", flush=True)
-        jobs = [(b, n, k) for b in ("77Ghz_radar", "60Ghz_radar") for n in range(1, 6)
+        jobs = [(b, n, k) for b in BANDS for n in range(1, 6)
                 for k in range(min(COMP_SCENES, a.limit) if a.limit else COMP_SCENES)]
         for res in pool.imap(job_composite, jobs):
             s = add_scene(1, res["band"], res["n"], res["route"], res["room"], res["ids"])

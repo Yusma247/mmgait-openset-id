@@ -12,6 +12,8 @@ Variants (cumulative):
        the person walks along +x (direction fitted to the track centroids), Doppler (speed along the line to
        the radar) is converted to speed along the walking direction by dividing by cos(angle between walking
        direction and line of sight, floored at 0.3), and that |cos| is a 6th channel (how reliable it is)
+  7  FUSED radars only (band "fused", mp_fusion.py): variant 4 + which radar each point came from
+       (0 = 77 GHz, 1 = 60 GHz; Doppler is radial to that radar)
   3  + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
        stray points from another person near this one (training only)
 
@@ -28,10 +30,11 @@ import torch
 from data import NSTEPS
 
 STEP = 10
-AUG_VARIANTS = (3, 4, 5, 6)      # training-time sparsity augmentation
+AUG_VARIANTS = (3, 4, 5, 6, 7)      # training-time sparsity augmentation
 FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6, 7: 6}
+SOURCE_VARIANTS = (7,)
 HEADING_VARIANTS = (6,)
 MIN_COS = 0.3       # |cos| floor when converting radial Doppler to speed along the walking direction
 
@@ -163,8 +166,8 @@ def prepare(x, cnt, variant, train, gen=None):
         feats.append(torch.log1p(x[..., 4:5].clamp(min=0)))
     f = torch.cat(feats, -1)
     f = f - f.mean(2, keepdim=True)
-    if variant in HEADING_VARIANTS:
-        f = torch.cat([f, x[..., 5:6]], -1)              # reliability channel, not centred
+    if variant in HEADING_VARIANTS or variant in SOURCE_VARIANTS:
+        f = torch.cat([f, x[..., 5:6]], -1)              # reliability / radar-source channel, not centred
     if variant in FLOW_VARIANTS:
         a, b = f[:, :-1, :, :3], f[:, 1:, :, :3]
         nn_idx = torch.cdist(a.reshape(-1, N, 3), b.reshape(-1, N, 3)).argmin(-1).reshape(B, T_ - 1, N)

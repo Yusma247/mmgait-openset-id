@@ -1,0 +1,9 @@
+{
+ "fused": {
+  "variant": "full",
+  "eps_m": 0.4,
+  "min_samples": 12,
+  "confirm_m": 5,
+  "birth_min_pts": 15
+ }
+}

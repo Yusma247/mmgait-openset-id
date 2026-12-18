@@ -9,6 +9,8 @@ its sign means different things for the two sources).
 
   python mp_fusion.py calib        fit and save results/mp_fusion_calib.json
   python mp_fusion.py count        does fusion help the tracker count people? (real scenes)
+  python mp_fusion.py raw          write prepared_pg_raw_{single,multi}_fused.npz (same layout as mp_prep.py,
+                                   device "fused", 6 channels) for mp_scenes.py --bands fused
 """
 import argparse, json, sys
 
@@ -146,8 +148,51 @@ def count_test(chunks_per_rec=3, chunk=300, seed=0):
               open(paths.RESULTS / "mp_fusion_count.json", "w"), indent=1)
 
 
+_S = _CAL = None
+
+
+def _init_raw(path):
+    global _S, _CAL
+    _S = mp_prep.load(path); _CAL = json.load(open(CALIB))
+
+
+def _fuse_pair(args):
+    key, r7, r6 = args
+    return key, r7, fused_frames(_S, r7, r6, _CAL)
+
+
+def build_raw(src, out, workers=4):
+    from multiprocessing import Pool
+    S = mp_prep.load(src)
+    jobs = [(k, r7, r6) for k, (r7, r6) in pairs(S).items()]
+    P, foff, ft, soff, srec = [], [0], [], [0], []
+    rec = dict(file=[], room=[], n=[], route=[], device=[], ids=[], label=[])
+    npts = nfr = 0
+    with Pool(workers, initializer=_init_raw, initargs=(src,)) as pool:
+        for r, (key, r7, segs) in enumerate(pool.imap(_fuse_pair, jobs)):
+            rec["file"].append(str(S["rec_file"][r7]).replace("77Ghz_radar", "fused"))
+            for k in ("room", "n", "route", "ids", "label"):
+                rec[k].append(S["rec_" + k][r7])
+            rec["device"].append("fused")
+            for frames, times in segs:
+                for f in frames:
+                    P.append(f); npts += len(f); foff.append(npts)
+                ft.append(times); nfr += len(frames)
+                soff.append(nfr); srec.append(r)
+    np.savez_compressed(out, P=np.concatenate(P).astype(np.float16), frame_off=np.array(foff, np.int64),
+                        frame_t=np.concatenate(ft), seg_off=np.array(soff, np.int64),
+                        seg_rec=np.array(srec, np.int64), **{f"rec_{k}": np.array(v) for k, v in rec.items()})
+    print(f"{out}: {len(jobs)} recordings, {len(srec)} segments, {nfr} frames, {npts} points", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["calib", "count"])
+    ap.add_argument("what", choices=["calib", "count", "raw"])
     a = ap.parse_args()
-    calibrate() if a.what == "calib" else count_test()
+    if a.what == "calib":
+        calibrate()
+    elif a.what == "count":
+        count_test()
+    else:
+        build_raw(paths.PG_RAW_SINGLE, paths.PROJECT / "prepared_pg_raw_single_fused.npz")
+        build_raw(paths.PG_RAW_MULTI, paths.PROJECT / "prepared_pg_raw_multi_fused.npz")

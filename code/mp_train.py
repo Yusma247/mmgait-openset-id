@@ -18,7 +18,7 @@ from model import ArcFace, ARCHS, build_net
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
-ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar"], required=True)
+ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar", "fused"], required=True)
 ap.add_argument("--variant", type=int, choices=[0, 1, 2, 3, 4, 5, 6], required=True)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=20)

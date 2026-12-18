@@ -294,3 +294,8 @@ Identity does not transfer to another room: chance at 77 GHz, 3-4x chance at 60 
 makes every identity number so far same-room, same-session. Likely reason: Doppler is velocity along the line to the
 radar, so the same walk gives different Doppler patterns when the room makes people walk at different angles to
 it; the frame-shuffle test shows the model uses this motion. Only 7 people, window level, one recipe.
+
+**Cross-room, v4 CosFace vs v6 heading-normalised (8d, one seed).** Window accuracy in the held-out room: 77 GHz
+room1 0.049 -> 0.065, room2 0.083 -> 0.101; 60 GHz room1 0.210 -> 0.232, room2 0.077 -> 0.094 (same-room val drops
+0.03-0.08). v4 CosFace already transfers 1.5-4x better than v1 ArcFace. Per walk (`mp_xroom_tracks.py`, 77 GHz):
+averaging does not help (track 0.06-0.12, whole recording 1-2 of 14 people): cross-room errors are systematic.
