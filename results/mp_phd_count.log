@@ -1,0 +1,11 @@
+share of frames with exactly N people counted (real chunks, 8 x 30 s per N and band)
+
+77Ghz_radar               N=1     N=2     N=3     N=4     N=5  mean 2-5
+current tracker         0.902   0.915   0.861   0.473   0.203     0.613
+PHD                     0.847   0.708   0.509   0.154   0.038     0.352
+PHD + split             0.845   0.708   0.510   0.158   0.038     0.354
+
+60Ghz_radar               N=1     N=2     N=3     N=4     N=5  mean 2-5
+current tracker         0.925   0.853   0.742   0.449   0.195     0.560
+PHD                     0.914   0.662   0.232   0.015   0.000     0.228
+PHD + split             0.911   0.661   0.233   0.017   0.000     0.228

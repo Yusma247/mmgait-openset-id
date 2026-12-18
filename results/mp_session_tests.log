@@ -1,0 +1,14 @@
+77Ghz_radar: 1460 solo validation windows, 82188 real group windows, span 120 s
+  as recorded  solo window acc 0.501 | real set recall N=2..5 0.806 0.686 0.602 0.556 | mean N=2-4 0.698
+  shuffled     solo window acc 0.249 | real set recall N=2..5 0.607 0.530 0.429 0.381 | mean N=2-4 0.522
+  frozen       solo window acc 0.052 | real set recall N=2..5 0.047 0.131 0.155 0.071 | mean N=2-4 0.111
+  chance: solo 0.021
+
+2. time between the person's nearest solo recording and the group recording (N=2-4, 120 s spans)
+           recall  spans  people
+   gap                          
+   < 1 h    0.794    456      35
+   1-6 h    0.672    381      28
+   6-24 h   0.553     94       8
+   same people near vs far (6 people seen at both): near 0.691  far 0.553
+-> D:\mmGait10\results\mp_session_tests.json

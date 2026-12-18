@@ -255,3 +255,27 @@ same config, scores within 0.01: tuning is not fitted to particular recordings (
 is right 90% of the time (95% for the most confident half). Optimistic: composites reuse walks from the training
 sessions and have no occlusion. Real labels are taken from even scenes only; odd scenes are the test set.
 Baseline on odd scenes to beat: 0.557 (30 s), 0.736 (whole recording).
+
+## 2026-12-18: gait or session, counting, two-radar fusion
+
+**Pseudo-labels (7f, GPU): no gain.** Odd scenes, N=2-4: 77 GHz 0.646 -> 0.632 (30 s), 0.799 -> 0.733 (whole
+recording); 60 GHz worse everywhere; composites worse on both. The 77 GHz N=5 jump rests on 2 groups. Dropped.
+Also: v4 CosFace (+0.05 solo) is no better than v1 ArcFace in real groups.
+
+**Gait or session (`mp_session_tests.py`, 77 GHz v1).** Frame order: solo window accuracy 0.50 as recorded, 0.25 with
+the 30 frames shuffled, 0.05 with one frame frozen (chance 0.02); real-group 120 s recall (N=2-4) 0.70 / 0.52 / 0.11.
+The model uses the walking motion, not only static appearance. Time gap between enrolment and group recording:
+recall 0.79 (< 1 h), 0.67 (1-6 h), 0.55 (6-24 h); the same 6 people seen near and far: 0.69 vs 0.55. Session-specific
+cues carry part of the accuracy; results are same-session identification.
+
+**Counting from identity evidence (`mp_count_evidence.py`).** Name all tracks per 30 s, count identities with >= 0.45 x
+the top identity's votes over 120 s (threshold tuned on even scenes, reported on odd). Recall without N: 0.453
+(track count) -> 0.594 (with true N: 0.625). Right N: 0.18 -> 0.32.
+
+**GM-PHD counter (`mp_phd.py`): worse.** Right-count share, N=2-5 mean: 0.61 (current tracker) vs 0.35 (77 GHz), 0.56 vs
+0.23 (60 GHz). Width-based cluster splitting never triggers. Dropped.
+
+**Two-radar fusion (`mp_fusion.py`).** The radars share a clock and face each other ~7.5 m apart (rotation ~-173 deg);
+one rigid transform per room aligns them to ~0.2 m (median). Fused points per person-frame: 18 -> 37. Right-count
+share on real recordings, N=2/3/4/5: 77 GHz alone 0.88/0.75/0.50/0.19, fused 0.82/0.91/0.91/0.88 (60 GHz tracker
+settings, not tuned for fusion). Biggest gain found so far; identity on fused data needs retraining (GPU).

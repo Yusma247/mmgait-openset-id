@@ -1,0 +1,7 @@
+points per person per frame (all points in the frame / N): 77 18, 60 18, fused 37
+share of frames with exactly N confirmed tracks (real multi-person recordings, both radars present)
+                               N=2     N=3     N=4     N=5    mean
+77 GHz alone                 0.876   0.749   0.497   0.186   0.577
+60 GHz alone                 0.796   0.720   0.396   0.149   0.515
+fused, 60 GHz settings       0.817   0.912   0.909   0.883   0.880
+fused, denser settings       0.943   0.938   0.882   0.761   0.881
