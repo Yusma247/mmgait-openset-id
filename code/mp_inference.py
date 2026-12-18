@@ -86,7 +86,7 @@ def main():
     rows = []
     for s, d in scenes.items():
         true = set(d["known"])
-        same_n = [x for x in by_n[(d["kind"], d["n"])] if x != s]
+        same_n = [x for x in by_n[(d["kind"], d["n"])] if x != s and set(scenes[x]["known"]) != true]   # another GROUP, not a re-recording of this one
         galleries = [np.concatenate([d["known"], rng.choice(np.setdiff1d(everyone, d["known"]),
                      GALLERY - len(true), replace=False)]).astype(int) for _ in range(DRAWS)]
         for gal_name, cols_list in (("48", [everyone]), ("10", galleries)):
