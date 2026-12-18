@@ -279,3 +279,18 @@ the top identity's votes over 120 s (threshold tuned on even scenes, reported on
 one rigid transform per room aligns them to ~0.2 m (median). Fused points per person-frame: 18 -> 37. Right-count
 share on real recordings, N=2/3/4/5: 77 GHz alone 0.88/0.75/0.50/0.19, fused 0.82/0.91/0.91/0.88 (60 GHz tracker
 settings, not tuned for fusion). Biggest gain found so far; identity on fused data needs retraining (GPU).
+
+**Cross-room test (8c, Colab, variant 1 ArcFace, 3 seeds).** The 7 people recorded in both rooms have one room's
+recordings removed from training and are tested there (single 3 s windows, 48 identities, chance ~0.021):
+
+| radar | held out | cross-room acc | AUROC | same-recording val acc |
+|---|---|---|---|---|
+| 77 GHz | room1 | 0.032 | 0.63-0.64 | 0.422 |
+| 77 GHz | room2 | 0.019 | 0.59-0.62 | 0.451 |
+| 60 GHz | room1 | 0.087 | 0.76-0.78 | 0.489 |
+| 60 GHz | room2 | 0.063 | 0.62-0.65 | 0.516 |
+
+Identity does not transfer to another room: chance at 77 GHz, 3-4x chance at 60 GHz. With the time-gap result this
+makes every identity number so far same-room, same-session. Likely reason: Doppler is velocity along the line to the
+radar, so the same walk gives different Doppler patterns when the room makes people walk at different angles to
+it; the frame-shuffle test shows the model uses this motion. Only 7 people, window level, one recipe.
