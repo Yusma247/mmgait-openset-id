@@ -8,6 +8,10 @@ Variants (cumulative):
   4  v1 channels (xyz, Doppler, log intensity) + the augmentation of 3, WITHOUT the flow channel
   5  variant 4 + PERSISTENT neighbour contamination: in 70% of training windows a second person walks
        0.3-1.2 m away for the whole window and supplies 0-30% of the points (what a crowded scene does)
+  6  variant 4 made independent of where the radar stands (for other rooms): each window is rotated so
+       the person walks along +x (direction fitted to the track centroids), Doppler (speed along the line to
+       the radar) is converted to speed along the walking direction by dividing by cos(angle between walking
+       direction and line of sight, floored at 0.3), and that |cos| is a 6th channel (how reliable it is)
   3  + sparsity augmentation: keep 40-100% of the real points, xyz jitter, and a few
        stray points from another person near this one (training only)
 
@@ -24,10 +28,12 @@ import torch
 from data import NSTEPS
 
 STEP = 10
-AUG_VARIANTS = (3, 4, 5)      # training-time sparsity augmentation
+AUG_VARIANTS = (3, 4, 5, 6)      # training-time sparsity augmentation
 FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6}
+HEADING_VARIANTS = (6,)
+MIN_COS = 0.3       # |cos| floor when converting radial Doppler to speed along the walking direction
 
 
 def load(path):
@@ -74,12 +80,41 @@ class Frames:
         return self.X[idx].float(), self.cnt[idx]                 # (B,T,64,5), (B,T)
 
 
+def heading_normalise(x, valid):
+    """x (B,T,N,5) uncentred points in radar coordinates (radar at the origin). Returns (B,T,N,6):
+    positions rotated so the window's walking direction is +x, Doppler divided by cos(heading vs line of
+    sight), and |cos| as channel 5."""
+    B, T_, N, _ = x.shape
+    w = valid.float()
+    cen = (x[..., :2] * w[..., None]).sum(2) / w.sum(2, keepdim=True).clamp(min=1)      # (B,T,2)
+    tt = torch.arange(T_, device=x.device, dtype=x.dtype) - (T_ - 1) / 2
+    has = (w.sum(2) > 0).float()                                                        # frames with points
+    vel = ((cen - (cen * has[..., None]).sum(1, keepdim=True) / has.sum(1, keepdim=True)[..., None].clamp(min=1))
+           * (tt[None, :, None] * has[..., None])).sum(1)                                # LS slope (B,2)
+    h = vel / vel.norm(dim=1, keepdim=True).clamp(min=1e-6)
+    h = torch.where(vel.norm(dim=1, keepdim=True) > 1e-6, h, torch.tensor([1.0, 0.0], device=x.device))
+    los = x[..., :2] / x[..., :2].norm(dim=-1, keepdim=True).clamp(min=1e-3)         # line of sight per point
+    cos = (los * h[:, None, None]).sum(-1)                                              # (B,T,N)
+    den = torch.where(cos >= 0, cos.clamp(min=MIN_COS), cos.clamp(max=-MIN_COS))
+    out = torch.empty(B, T_, N, 6, device=x.device, dtype=x.dtype)
+    c, s = h[:, 0, None, None], h[:, 1, None, None]
+    out[..., 0] = x[..., 0] * c + x[..., 1] * s          # rotate by -heading
+    out[..., 1] = -x[..., 0] * s + x[..., 1] * c
+    out[..., 2] = x[..., 2]
+    out[..., 3] = x[..., 3] / den
+    out[..., 4] = x[..., 4]
+    out[..., 5] = cos.abs()
+    return out, h
+
+
 def prepare(x, cnt, variant, train, gen=None):
     """x (B,T,64,5) uncentred padded points, cnt (B,T) real counts -> model input (B,T,64,C)."""
     B, T_, N, _ = x.shape
     dev = x.device
     rnd = lambda *s: torch.rand(*s, device=dev, generator=gen)
     valid = torch.arange(N, device=dev)[None, None] < cnt[..., None]       # (B,T,N)
+    if variant in HEADING_VARIANTS:
+        x, rel = heading_normalise(x, valid)
 
     if train and variant in AUG_VARIANTS:
         p = 0.4 + 0.6 * rnd(B, 1, 1)
@@ -102,7 +137,8 @@ def prepare(x, cnt, variant, train, gen=None):
         x[..., 0] = x0 * c - x1 * s
         x[..., 1] = x0 * s + x1 * c
         flip = (rnd(B) < 0.5)[:, None, None]
-        x[..., 0] = torch.where(flip, -x[..., 0], x[..., 0])
+        ax = 1 if variant in HEADING_VARIANTS else 0     # heading frame: mirror left/right, never the walking direction
+        x[..., ax] = torch.where(flip, -x[..., ax], x[..., ax])
     if train and variant in AUG_VARIANTS:
         x[..., :3] += torch.randn(x[..., :3].shape, device=dev, generator=gen) * 0.03
         # stray points from another window's person, placed near this person
@@ -127,6 +163,8 @@ def prepare(x, cnt, variant, train, gen=None):
         feats.append(torch.log1p(x[..., 4:5].clamp(min=0)))
     f = torch.cat(feats, -1)
     f = f - f.mean(2, keepdim=True)
+    if variant in HEADING_VARIANTS:
+        f = torch.cat([f, x[..., 5:6]], -1)              # reliability channel, not centred
     if variant in FLOW_VARIANTS:
         a, b = f[:, :-1, :, :3], f[:, 1:, :, :3]
         nn_idx = torch.cdist(a.reshape(-1, N, 3), b.reshape(-1, N, 3)).argmin(-1).reshape(B, T_ - 1, N)
