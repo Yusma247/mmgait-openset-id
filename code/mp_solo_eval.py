@@ -7,6 +7,7 @@ Choosing among all enrolled people, scored on
   30 s   28 consecutive windows
   60 s   58 consecutive windows
   person all of a person's held-out walking pooled
+Also reported per route (fixed_route / free_route walks scored apart) under by_route.
 Same-session: the held-out walking comes from the same recordings as the training walking.
 
 python mp_solo_eval.py --model ../results/runs_mp/model_77Ghz_radar_v1_s0.pt [--tracks ../prepared_pg_tracks_full.npz]
@@ -55,17 +56,25 @@ def main():
     res = {"model": os.path.basename(a.model), "band": ck["band"], "variant": int(ck["variant"]),
            "held_out": ck.get("hold_route") or "last 15% of each recording",
            "people": int(len(set(y[keep]))), "windows": int(keep.sum())}
+    rec = T["trk_scene"][win[:, 0]]                              # blocks inside one recording, in time order
+    route = np.array([str(x) for x in T["scene_route"]])[rec]
+    res["by_route"] = {}
     for name, L in SPANS.items():
-        hits = []
-        rec = T["trk_scene"][win[:, 0]]                          # blocks inside one recording, in time order
+        hits, hroute = [], []
         for r in np.unique(rec[keep]):
             idx = np.where((rec == r) & keep)[0]
             idx = idx[np.argsort(T["t"][win[idx, 1]], kind="stable")]
             for s in range(0, len(idx) - L + 1, L):
                 b = idx[s:s + L]
                 hits.append(lp[b].mean(0).argmax() == y[b[0]])
-        res[name] = float(np.mean(hits)) if hits else None
-        res[f"{name} blocks"] = len(hits)
+                hroute.append(route[b[0]])
+        hits, hroute = np.array(hits), np.array(hroute)
+        res[name] = float(hits.mean()) if len(hits) else None
+        res[f"{name} blocks"] = int(len(hits))
+        for ro in sorted(set(route[keep])):                      # the same score, fixed and free route walks apart
+            m = hroute == ro
+            res["by_route"].setdefault(ro, {})[name] = float(hits[m].mean()) if m.any() else None
+            res["by_route"][ro][f"{name} blocks"] = int(m.sum())
     res["person"] = float(np.mean([lp[(y == p)].mean(0).argmax() == p for p in np.unique(y[keep])]))
     print(json.dumps(res))
     json.dump(res, open(a.out or a.model[:-3] + "_solo.json", "w"), indent=1)

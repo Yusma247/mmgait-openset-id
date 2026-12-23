@@ -1,0 +1,39 @@
+{
+ "model": "model_77Ghz_radar_v1_s0.pt",
+ "band": "77Ghz_radar",
+ "variant": 1,
+ "held_out": "last 15% of each recording",
+ "people": 48,
+ "windows": 3625,
+ "by_route": {
+  "fixed_route": {
+   "3 s": 0.6016884113584037,
+   "3 s blocks": 1303,
+   "10 s": 0.8888888888888888,
+   "10 s blocks": 135,
+   "30 s": 1.0,
+   "30 s blocks": 15,
+   "60 s": null,
+   "60 s blocks": 0
+  },
+  "free_route": {
+   "3 s": 0.46511627906976744,
+   "3 s blocks": 2322,
+   "10 s": 0.8066914498141264,
+   "10 s blocks": 269,
+   "30 s": 0.9814814814814815,
+   "30 s blocks": 54,
+   "60 s": 1.0,
+   "60 s blocks": 5
+  }
+ },
+ "3 s": 0.5142068965517241,
+ "3 s blocks": 3625,
+ "10 s": 0.8341584158415841,
+ "10 s blocks": 404,
+ "30 s": 0.9855072463768116,
+ "30 s blocks": 69,
+ "60 s": 1.0,
+ "60 s blocks": 5,
+ "person": 1.0
+}
