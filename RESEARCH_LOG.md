@@ -399,3 +399,18 @@ person unchanged (0.893, 0.864). Only 2-3% of stacked points come from a neighbo
 flat 60 GHz result is not contamination; 60 GHz frames already carry more points (composite N=5: 18.5 vs 12.6), so
 densifying them gains less. In crowds about 10-19% of a track's frames belong to another person (N=4-5: track
 person 0.85 / 0.81 with frame purity 0.95 / 0.94): track switches, not mixed frames. Composites have no occlusion.
+
+## 2026-12-23: what separates solo from group frames (CPU, `mp_gap_test.py`, v1 s0 77 GHz)
+
+Group windows differ from solo training windows in density (77 GHz frames with < 14 points: 24% solo vs 36%
+group) and in tracker gaps (windows with a missed frame: 7% solo vs 54% group; 60 GHz 60% vs 86%). Imposing real
+group patterns on clean solo validation windows (exact labels): clean 0.516 -> gaps 0.498 -> group density 0.388
+-> both 0.375. Filling gaps with the last frame recovers nothing (0.495). Composite crowd tracks: window accuracy
+0.367 / 0.312 / 0.228 / 0.193 for N=2-5. Density explains about half the solo-to-crowd drop for this model; the
+rest grows with N (track switches, nearby people). v1 has no sparsity augmentation: rerun on v4 before building
+a density-matched augmentation.
+
+**Group recall without unenrolled people.** 17 people walk only in groups (no solo walk); 40 of 107 recordings
+contain one. Only enrolled people are scored. On the 67 recordings where everyone present is enrolled: 120 s, true
+N 0.796 / 0.676 / 0.561 / 0.500 for N=2-5 (mean 0.633, all recordings 0.638). The headline is not inflated.
+Groups: 55 (28 / 15 / 8 / 4 for N=2-5), 52 of them recorded twice (fixed and free route).
