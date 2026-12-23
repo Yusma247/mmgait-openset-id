@@ -18,6 +18,8 @@ Variants (0-3 build on each other; 4-8 are separate recipes described per line):
        stray points from another person near this one (training only)
   8  variant 4 + the frame's mean Doppler as an extra channel, NOT centred. Every other variant subtracts
        the frame mean from every channel, which removes the bulk radial (walking) speed
+  9  STACKED frames only (prepared_pg_tracks_stack*_<band>.npz, mp_stack.py): variant 4 + the 6th channel
+       dt (time offset of each point's source frame, 0 = the frame's own points), NOT centred
 
 All variants: per frame, resample to the stored number of points (64, or --np in mp_scenes.py) the way
 pg_prep.py does (every real point once, then repeats), then subtract the frame mean on every channel;
@@ -32,12 +34,13 @@ import torch
 from data import NSTEPS
 
 STEP = 10
-AUG_VARIANTS = (3, 4, 5, 6, 7, 8)      # training-time sparsity augmentation
+AUG_VARIANTS = (3, 4, 5, 6, 7, 8, 9)      # training-time sparsity augmentation
 FLOW_VARIANTS = (2, 3)     # point-flow channel
 MAX_SPAN_S = NSTEPS * 0.1 * 1.5       # a window may not bridge a gap longer than this
-CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6, 7: 6, 8: 6}
+CHANNELS = {0: 4, 1: 5, 2: 6, 3: 6, 4: 5, 5: 5, 6: 6, 7: 6, 8: 6, 9: 6}
 SPEED_VARIANTS = (8,)
 SOURCE_VARIANTS = (7,)
+STACK_VARIANTS = (9,)
 HEADING_VARIANTS = (6,)
 MIN_COS = 0.3       # |cos| floor when converting radial Doppler to speed along the walking direction
 
@@ -180,7 +183,7 @@ def prepare(x, cnt, variant, train, gen=None):
     f = f - f.mean(2, keepdim=True)
     if variant in SPEED_VARIANTS:
         f = torch.cat([f, bulk], -1)
-    if variant in HEADING_VARIANTS or variant in SOURCE_VARIANTS:
+    if variant in HEADING_VARIANTS or variant in SOURCE_VARIANTS or variant in STACK_VARIANTS:
         f = torch.cat([f, x[..., 5:6]], -1)              # reliability / radar-source channel, not centred
     if variant in FLOW_VARIANTS:
         a, b = f[:, :-1, :, :3], f[:, 1:, :, :3]
