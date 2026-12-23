@@ -335,3 +335,28 @@ tracks.
   14-30 points). Radial speed: 0.44 slowest quartile -> 0.60 fastest (partly more points). Doppler-geometry
   augmentation is not supported by same-session data.
 - Static points: no useful trend (extreme bins hold <100 windows). No static-point filter.
+
+## Who from my list is in the room? (`mp_list_test.py`, v1 s0 77 GHz, CPU, no training)
+
+Deployment-style test on the real group recordings: the system gets a list of 20 enrolled people and 120 s of a
+recording, is not told how many people are present, and names the list members it thinks are in the room. Each
+track may also be called "unknown" (threshold `tau`); `tau` and the evidence cut `rel` are tuned on one group half
+and reported on the other. List fillers are drawn from the same room (honest; random fillers are mostly other-room
+people the model rejects for free).
+
+| same-room fillers, mean N=2-5 | exact set | recall | precision | count right |
+|---|---|---|---|---|
+| N told (reference) | 0.290 | 0.620 | 0.642 | 0.904 |
+| N from track count | 0.170 | 0.509 | 0.685 | 0.375 |
+| N from identity evidence | 0.177 | 0.620 | 0.701 | 0.345 |
+
+- By crowd size (evidence rule): exact set 0.47 / 0.13 / 0.08 / 0.02 for N=2/3/4/5; recall 0.80 -> 0.47.
+  Pairs are usable; 4-5 people are not, as an exact set.
+- Random fillers flatter the result by about 0.03-0.06 exact and 0.05 precision.
+- Fused tracking + 77 GHz naming (only the 77 GHz points of each fused track): counting improves (track-count
+  rule 0.45 vs 0.38 right) but precision falls (0.59-0.60 vs 0.69-0.70), so no net gain. Fused tracks need a
+  model trained on fused data (section 9 / 9b), not single-radar naming.
+- A stranger in the room (one present person left off the list): precision falls 0.70 -> 0.63 (evidence rule,
+  tuned tau 0.6-0.7); the unknown option only partly rejects people who are not enrolled.
+- Counting is the main bottleneck for the exact set (0.18 -> 0.29 when N is told); naming of the people found
+  stays near 0.6-0.7.

@@ -1,0 +1,773 @@
+{
+ "model": "model_77Ghz_radar_v1_s0.pt",
+ "list_size": 20,
+ "span_s": 120,
+ "77 GHz tracker|all listed|random|evidence": {
+  "2": {
+   "exact": 0.5619,
+   "recall": 0.8322,
+   "precision": 0.8351,
+   "count_ok": 0.6543
+  },
+  "3": {
+   "exact": 0.1914,
+   "recall": 0.6919,
+   "precision": 0.7812,
+   "count_ok": 0.3271
+  },
+  "4": {
+   "exact": 0.1267,
+   "recall": 0.5873,
+   "precision": 0.7825,
+   "count_ok": 0.2542
+  },
+  "5": {
+   "exact": 0.0758,
+   "recall": 0.5138,
+   "precision": 0.6379,
+   "count_ok": 0.3192
+  },
+  "mean 2-5": {
+   "exact": 0.2389,
+   "recall": 0.6563,
+   "precision": 0.7592,
+   "count_ok": 0.3887
+  }
+ },
+ "77 GHz tracker|all listed|random|tracks": {
+  "2": {
+   "exact": 0.4983,
+   "recall": 0.7791,
+   "precision": 0.8225,
+   "count_ok": 0.61
+  },
+  "3": {
+   "exact": 0.1664,
+   "recall": 0.6075,
+   "precision": 0.7533,
+   "count_ok": 0.4493
+  },
+  "4": {
+   "exact": 0.0711,
+   "recall": 0.4254,
+   "precision": 0.7416,
+   "count_ok": 0.2231
+  },
+  "5": {
+   "exact": 0.035,
+   "recall": 0.375,
+   "precision": 0.6488,
+   "count_ok": 0.2083
+  },
+  "mean 2-5": {
+   "exact": 0.1927,
+   "recall": 0.5468,
+   "precision": 0.7415,
+   "count_ok": 0.3727
+  }
+ },
+ "77 GHz tracker|all listed|random|true N": {
+  "2": {
+   "exact": 0.7237,
+   "recall": 0.8181,
+   "precision": 0.8368,
+   "count_ok": 0.9561
+  },
+  "3": {
+   "exact": 0.3164,
+   "recall": 0.6403,
+   "precision": 0.6817,
+   "count_ok": 0.8862
+  },
+  "4": {
+   "exact": 0.1511,
+   "recall": 0.6021,
+   "precision": 0.6288,
+   "count_ok": 0.8987
+  },
+  "5": {
+   "exact": 0.0875,
+   "recall": 0.5488,
+   "precision": 0.5561,
+   "count_ok": 0.9333
+  },
+  "mean 2-5": {
+   "exact": 0.3197,
+   "recall": 0.6523,
+   "precision": 0.6759,
+   "count_ok": 0.9186
+  }
+ },
+ "77 GHz tracker|all listed|same room|evidence": {
+  "2": {
+   "exact": 0.4741,
+   "recall": 0.7964,
+   "precision": 0.7858,
+   "count_ok": 0.5918
+  },
+  "3": {
+   "exact": 0.1338,
+   "recall": 0.6629,
+   "precision": 0.7525,
+   "count_ok": 0.2995
+  },
+  "4": {
+   "exact": 0.08,
+   "recall": 0.5511,
+   "precision": 0.711,
+   "count_ok": 0.2347
+  },
+  "5": {
+   "exact": 0.02,
+   "recall": 0.4688,
+   "precision": 0.5553,
+   "count_ok": 0.255
+  },
+  "mean 2-5": {
+   "exact": 0.177,
+   "recall": 0.6198,
+   "precision": 0.7012,
+   "count_ok": 0.3452
+  }
+ },
+ "77 GHz tracker|all listed|same room|tracks": {
+  "2": {
+   "exact": 0.4444,
+   "recall": 0.7322,
+   "precision": 0.7706,
+   "count_ok": 0.6121
+  },
+  "3": {
+   "exact": 0.1443,
+   "recall": 0.5789,
+   "precision": 0.7239,
+   "count_ok": 0.4369
+  },
+  "4": {
+   "exact": 0.0644,
+   "recall": 0.4011,
+   "precision": 0.6922,
+   "count_ok": 0.2467
+  },
+  "5": {
+   "exact": 0.025,
+   "recall": 0.3254,
+   "precision": 0.5546,
+   "count_ok": 0.2033
+  },
+  "mean 2-5": {
+   "exact": 0.1695,
+   "recall": 0.5094,
+   "precision": 0.6853,
+   "count_ok": 0.3747
+  }
+ },
+ "77 GHz tracker|all listed|same room|true N": {
+  "2": {
+   "exact": 0.6633,
+   "recall": 0.7849,
+   "precision": 0.8023,
+   "count_ok": 0.9511
+  },
+  "3": {
+   "exact": 0.2512,
+   "recall": 0.6054,
+   "precision": 0.6485,
+   "count_ok": 0.869
+  },
+  "4": {
+   "exact": 0.1644,
+   "recall": 0.5978,
+   "precision": 0.6172,
+   "count_ok": 0.9067
+  },
+  "5": {
+   "exact": 0.0792,
+   "recall": 0.4919,
+   "precision": 0.4999,
+   "count_ok": 0.8875
+  },
+  "mean 2-5": {
+   "exact": 0.2895,
+   "recall": 0.62,
+   "precision": 0.642,
+   "count_ok": 0.9036
+  }
+ },
+ "77 GHz tracker|stranger|random|evidence": {
+  "2": {
+   "exact": 0.5825,
+   "recall": 0.8025,
+   "precision": 0.6909,
+   "count_ok": 0.7135
+  },
+  "3": {
+   "exact": 0.3446,
+   "recall": 0.6879,
+   "precision": 0.7352,
+   "count_ok": 0.4887
+  },
+  "4": {
+   "exact": 0.1138,
+   "recall": 0.46,
+   "precision": 0.6806,
+   "count_ok": 0.2764
+  },
+  "5": {
+   "exact": 0.0683,
+   "recall": 0.4162,
+   "precision": 0.6027,
+   "count_ok": 0.22
+  },
+  "mean 2-5": {
+   "exact": 0.2773,
+   "recall": 0.5917,
+   "precision": 0.6773,
+   "count_ok": 0.4247
+  }
+ },
+ "77 GHz tracker|stranger|random|tracks": {
+  "2": {
+   "exact": 0.4027,
+   "recall": 0.78,
+   "precision": 0.5913,
+   "count_ok": 0.5189
+  },
+  "3": {
+   "exact": 0.2831,
+   "recall": 0.6809,
+   "precision": 0.6361,
+   "count_ok": 0.4613
+  },
+  "4": {
+   "exact": 0.0644,
+   "recall": 0.4227,
+   "precision": 0.6169,
+   "count_ok": 0.1307
+  },
+  "5": {
+   "exact": 0.04,
+   "recall": 0.3719,
+   "precision": 0.5337,
+   "count_ok": 0.1925
+  },
+  "mean 2-5": {
+   "exact": 0.1975,
+   "recall": 0.5639,
+   "precision": 0.5945,
+   "count_ok": 0.3258
+  }
+ },
+ "77 GHz tracker|stranger|random|true N": {
+  "2": {
+   "exact": 0.5307,
+   "recall": 0.5307,
+   "precision": 0.5307,
+   "count_ok": 0.9177
+  },
+  "3": {
+   "exact": 0.3577,
+   "recall": 0.4992,
+   "precision": 0.5559,
+   "count_ok": 0.8115
+  },
+  "4": {
+   "exact": 0.1938,
+   "recall": 0.513,
+   "precision": 0.5541,
+   "count_ok": 0.8027
+  },
+  "5": {
+   "exact": 0.1625,
+   "recall": 0.4684,
+   "precision": 0.5229,
+   "count_ok": 0.8125
+  },
+  "mean 2-5": {
+   "exact": 0.3112,
+   "recall": 0.5028,
+   "precision": 0.5409,
+   "count_ok": 0.8361
+  }
+ },
+ "77 GHz tracker|stranger|same room|evidence": {
+  "2": {
+   "exact": 0.5524,
+   "recall": 0.7665,
+   "precision": 0.6559,
+   "count_ok": 0.7034
+  },
+  "3": {
+   "exact": 0.2523,
+   "recall": 0.6044,
+   "precision": 0.6449,
+   "count_ok": 0.4538
+  },
+  "4": {
+   "exact": 0.0867,
+   "recall": 0.4376,
+   "precision": 0.6549,
+   "count_ok": 0.26
+  },
+  "5": {
+   "exact": 0.085,
+   "recall": 0.3785,
+   "precision": 0.5549,
+   "count_ok": 0.2583
+  },
+  "mean 2-5": {
+   "exact": 0.2441,
+   "recall": 0.5467,
+   "precision": 0.6277,
+   "count_ok": 0.4189
+  }
+ },
+ "77 GHz tracker|stranger|same room|tracks": {
+  "2": {
+   "exact": 0.3998,
+   "recall": 0.7234,
+   "precision": 0.5616,
+   "count_ok": 0.5248
+  },
+  "3": {
+   "exact": 0.2051,
+   "recall": 0.5894,
+   "precision": 0.5534,
+   "count_ok": 0.4541
+  },
+  "4": {
+   "exact": 0.0489,
+   "recall": 0.4083,
+   "precision": 0.6049,
+   "count_ok": 0.1053
+  },
+  "5": {
+   "exact": 0.0575,
+   "recall": 0.3574,
+   "precision": 0.5188,
+   "count_ok": 0.2625
+  },
+  "mean 2-5": {
+   "exact": 0.1778,
+   "recall": 0.5196,
+   "precision": 0.5596,
+   "count_ok": 0.3367
+  }
+ },
+ "77 GHz tracker|stranger|same room|true N": {
+  "2": {
+   "exact": 0.5349,
+   "recall": 0.5349,
+   "precision": 0.5349,
+   "count_ok": 0.9086
+  },
+  "3": {
+   "exact": 0.3123,
+   "recall": 0.4613,
+   "precision": 0.4987,
+   "count_ok": 0.8505
+  },
+  "4": {
+   "exact": 0.1356,
+   "recall": 0.4578,
+   "precision": 0.4863,
+   "count_ok": 0.8142
+  },
+  "5": {
+   "exact": 0.135,
+   "recall": 0.4263,
+   "precision": 0.4874,
+   "count_ok": 0.7833
+  },
+  "mean 2-5": {
+   "exact": 0.2794,
+   "recall": 0.4701,
+   "precision": 0.5018,
+   "count_ok": 0.8392
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|random|evidence": {
+  "2": {
+   "exact": 0.5375,
+   "recall": 0.8396,
+   "precision": 0.7971,
+   "count_ok": 0.6449
+  },
+  "3": {
+   "exact": 0.1495,
+   "recall": 0.7208,
+   "precision": 0.6742,
+   "count_ok": 0.3471
+  },
+  "4": {
+   "exact": 0.1022,
+   "recall": 0.6056,
+   "precision": 0.7167,
+   "count_ok": 0.2833
+  },
+  "5": {
+   "exact": 0.0558,
+   "recall": 0.5099,
+   "precision": 0.4893,
+   "count_ok": 0.3375
+  },
+  "mean 2-5": {
+   "exact": 0.2113,
+   "recall": 0.669,
+   "precision": 0.6693,
+   "count_ok": 0.4032
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|random|tracks": {
+  "2": {
+   "exact": 0.5988,
+   "recall": 0.843,
+   "precision": 0.7873,
+   "count_ok": 0.755
+  },
+  "3": {
+   "exact": 0.1314,
+   "recall": 0.6873,
+   "precision": 0.6372,
+   "count_ok": 0.3905
+  },
+  "4": {
+   "exact": 0.12,
+   "recall": 0.5383,
+   "precision": 0.6836,
+   "count_ok": 0.3178
+  },
+  "5": {
+   "exact": 0.0167,
+   "recall": 0.4349,
+   "precision": 0.4635,
+   "count_ok": 0.3958
+  },
+  "mean 2-5": {
+   "exact": 0.2167,
+   "recall": 0.6259,
+   "precision": 0.6429,
+   "count_ok": 0.4648
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|random|true N": {
+  "2": {
+   "exact": 0.7185,
+   "recall": 0.809,
+   "precision": 0.816,
+   "count_ok": 0.972
+  },
+  "3": {
+   "exact": 0.296,
+   "recall": 0.6333,
+   "precision": 0.6546,
+   "count_ok": 0.9405
+  },
+  "4": {
+   "exact": 0.16,
+   "recall": 0.595,
+   "precision": 0.6156,
+   "count_ok": 0.9622
+  },
+  "5": {
+   "exact": 0.0808,
+   "recall": 0.4649,
+   "precision": 0.466,
+   "count_ok": 0.9583
+  },
+  "mean 2-5": {
+   "exact": 0.3138,
+   "recall": 0.6255,
+   "precision": 0.638,
+   "count_ok": 0.9583
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|same room|evidence": {
+  "2": {
+   "exact": 0.4682,
+   "recall": 0.811,
+   "precision": 0.7477,
+   "count_ok": 0.6101
+  },
+  "3": {
+   "exact": 0.1045,
+   "recall": 0.7024,
+   "precision": 0.6181,
+   "count_ok": 0.3164
+  },
+  "4": {
+   "exact": 0.0822,
+   "recall": 0.5644,
+   "precision": 0.6504,
+   "count_ok": 0.2611
+  },
+  "5": {
+   "exact": 0.0325,
+   "recall": 0.4651,
+   "precision": 0.3978,
+   "count_ok": 0.26
+  },
+  "mean 2-5": {
+   "exact": 0.1719,
+   "recall": 0.6357,
+   "precision": 0.6035,
+   "count_ok": 0.3619
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|same room|tracks": {
+  "2": {
+   "exact": 0.531,
+   "recall": 0.7915,
+   "precision": 0.744,
+   "count_ok": 0.7457
+  },
+  "3": {
+   "exact": 0.1133,
+   "recall": 0.6432,
+   "precision": 0.6088,
+   "count_ok": 0.3929
+  },
+  "4": {
+   "exact": 0.0756,
+   "recall": 0.4694,
+   "precision": 0.6023,
+   "count_ok": 0.2844
+  },
+  "5": {
+   "exact": 0.0,
+   "recall": 0.3798,
+   "precision": 0.421,
+   "count_ok": 0.3708
+  },
+  "mean 2-5": {
+   "exact": 0.18,
+   "recall": 0.571,
+   "precision": 0.594,
+   "count_ok": 0.4484
+  }
+ },
+ "fused tracker, 77 GHz naming|all listed|same room|true N": {
+  "2": {
+   "exact": 0.6467,
+   "recall": 0.7575,
+   "precision": 0.7655,
+   "count_ok": 0.9731
+  },
+  "3": {
+   "exact": 0.2486,
+   "recall": 0.5958,
+   "precision": 0.6105,
+   "count_ok": 0.9619
+  },
+  "4": {
+   "exact": 0.1244,
+   "recall": 0.5261,
+   "precision": 0.552,
+   "count_ok": 0.9156
+  },
+  "5": {
+   "exact": 0.055,
+   "recall": 0.4139,
+   "precision": 0.4199,
+   "count_ok": 0.9083
+  },
+  "mean 2-5": {
+   "exact": 0.2687,
+   "recall": 0.5733,
+   "precision": 0.587,
+   "count_ok": 0.9397
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|random|evidence": {
+  "2": {
+   "exact": 0.6631,
+   "recall": 0.7785,
+   "precision": 0.7199,
+   "count_ok": 0.8112
+  },
+  "3": {
+   "exact": 0.2854,
+   "recall": 0.5983,
+   "precision": 0.6632,
+   "count_ok": 0.4792
+  },
+  "4": {
+   "exact": 0.0533,
+   "recall": 0.3893,
+   "precision": 0.6185,
+   "count_ok": 0.2133
+  },
+  "5": {
+   "exact": 0.1117,
+   "recall": 0.3826,
+   "precision": 0.5685,
+   "count_ok": 0.2958
+  },
+  "mean 2-5": {
+   "exact": 0.2784,
+   "recall": 0.5372,
+   "precision": 0.6425,
+   "count_ok": 0.4499
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|random|tracks": {
+  "2": {
+   "exact": 0.4303,
+   "recall": 0.7963,
+   "precision": 0.6133,
+   "count_ok": 0.5312
+  },
+  "3": {
+   "exact": 0.2008,
+   "recall": 0.6569,
+   "precision": 0.546,
+   "count_ok": 0.3923
+  },
+  "4": {
+   "exact": 0.1444,
+   "recall": 0.4707,
+   "precision": 0.5906,
+   "count_ok": 0.3467
+  },
+  "5": {
+   "exact": 0.0375,
+   "recall": 0.4225,
+   "precision": 0.4624,
+   "count_ok": 0.2875
+  },
+  "mean 2-5": {
+   "exact": 0.2032,
+   "recall": 0.5866,
+   "precision": 0.5531,
+   "count_ok": 0.3894
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|random|true N": {
+  "2": {
+   "exact": 0.5717,
+   "recall": 0.5717,
+   "precision": 0.5717,
+   "count_ok": 0.9014
+  },
+  "3": {
+   "exact": 0.4087,
+   "recall": 0.5444,
+   "precision": 0.5826,
+   "count_ok": 0.8451
+  },
+  "4": {
+   "exact": 0.1667,
+   "recall": 0.4748,
+   "precision": 0.5481,
+   "count_ok": 0.7
+  },
+  "5": {
+   "exact": 0.1242,
+   "recall": 0.411,
+   "precision": 0.4724,
+   "count_ok": 0.6825
+  },
+  "mean 2-5": {
+   "exact": 0.3178,
+   "recall": 0.5005,
+   "precision": 0.5437,
+   "count_ok": 0.7822
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|same room|evidence": {
+  "2": {
+   "exact": 0.6179,
+   "recall": 0.7085,
+   "precision": 0.6627,
+   "count_ok": 0.7776
+  },
+  "3": {
+   "exact": 0.2795,
+   "recall": 0.5418,
+   "precision": 0.6266,
+   "count_ok": 0.4692
+  },
+  "4": {
+   "exact": 0.0256,
+   "recall": 0.2833,
+   "precision": 0.5083,
+   "count_ok": 0.1978
+  },
+  "5": {
+   "exact": 0.0992,
+   "recall": 0.3415,
+   "precision": 0.5476,
+   "count_ok": 0.2542
+  },
+  "mean 2-5": {
+   "exact": 0.2555,
+   "recall": 0.4688,
+   "precision": 0.5863,
+   "count_ok": 0.4247
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|same room|tracks": {
+  "2": {
+   "exact": 0.3992,
+   "recall": 0.7283,
+   "precision": 0.5638,
+   "count_ok": 0.5175
+  },
+  "3": {
+   "exact": 0.1662,
+   "recall": 0.5533,
+   "precision": 0.4816,
+   "count_ok": 0.3818
+  },
+  "4": {
+   "exact": 0.0411,
+   "recall": 0.317,
+   "precision": 0.4696,
+   "count_ok": 0.2244
+  },
+  "5": {
+   "exact": 0.055,
+   "recall": 0.3105,
+   "precision": 0.4304,
+   "count_ok": 0.2183
+  },
+  "mean 2-5": {
+   "exact": 0.1654,
+   "recall": 0.4773,
+   "precision": 0.4864,
+   "count_ok": 0.3355
+  }
+ },
+ "fused tracker, 77 GHz naming|stranger|same room|true N": {
+  "2": {
+   "exact": 0.5698,
+   "recall": 0.5698,
+   "precision": 0.5698,
+   "count_ok": 0.9093
+  },
+  "3": {
+   "exact": 0.2908,
+   "recall": 0.4365,
+   "precision": 0.4556,
+   "count_ok": 0.8682
+  },
+  "4": {
+   "exact": 0.1089,
+   "recall": 0.3867,
+   "precision": 0.43,
+   "count_ok": 0.7667
+  },
+  "5": {
+   "exact": 0.0917,
+   "recall": 0.3594,
+   "precision": 0.3927,
+   "count_ok": 0.7575
+  },
+  "mean 2-5": {
+   "exact": 0.2653,
+   "recall": 0.4381,
+   "precision": 0.462,
+   "count_ok": 0.8254
+  }
+ }
+}
