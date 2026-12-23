@@ -38,6 +38,10 @@ ap.add_argument("--abort-on-stall", action="store_true", help="stop the run (and
 ap.add_argument("--hold-room", choices=["room1", "room2"], default=None,
                 help="cross-room test: hold out the recordings, in this room, of the people recorded in "
                      "BOTH rooms from training/validation and test on them at the end")
+ap.add_argument("--hold-route", choices=["fixed_route", "free_route"], default=None,
+                help="single-person test on a DIFFERENT recording: for everyone with a recording on both routes, the "
+                     "whole recording(s) on this route are held out (validation) and the model trains on the other "
+                     "route only; people with one route train on everything (instead of the last-15%% split)")
 ap.add_argument("--exclude-people", type=int, default=0,
                 help="leave K people out of training entirely (strangers for mp_open.py's unknown-person test)")
 ap.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay (try 5e-2 against overfitting)")
@@ -52,7 +56,7 @@ ap.add_argument("--max-batches", type=int, default=0, help="per epoch, 0 = all (
 ap.add_argument("--out", default=str(paths.RUNS_MP))
 A = ap.parse_args()
 
-tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "") + ("_pl" if A.pseudo else "") + A.suffix
+tag = f"{A.band}_v{A.variant}_s{A.seed}" + ("" if A.arch == "pointnet-tcn" else f"_{A.arch}") + (f"_hold-{A.hold_room}" if A.hold_room else "") + (f"_hold-{A.hold_route.split('_')[0]}" if A.hold_route else "") + (f"_mw{A.margin_warmup:g}" if A.margin_warmup > 0 else "") + ("" if A.loss == "arcface" else f"_{A.loss}") + (f"_ex{A.exclude_people}" if A.exclude_people else "") + (f"_wd{A.wd:g}" if A.wd != 1e-4 else "") + (f"_ls{A.label_smooth:g}" if A.label_smooth else "") + (f"_st{A.train_step}" if A.train_step != 10 else "") + (f"_ep{A.epochs}" if A.epochs != 20 else "") + ("_pl" if A.pseudo else "") + A.suffix
 torch.manual_seed(A.seed); np.random.seed(A.seed)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 os.makedirs(A.out, exist_ok=True)
@@ -72,6 +76,16 @@ if A.hold_room:
     tr_tracks = np.setdiff1d(tr_tracks, cross_tracks); va_tracks = np.setdiff1d(va_tracks, cross_tracks)
     print(f"[mp_train {tag}] cross-room: {len(shared)} people recorded in both rooms; their {A.hold_room} "
           f"recordings ({len(cross_tracks)} tracks) are held out of training", flush=True)
+assert not (A.hold_room and A.hold_route), "--hold-room and --hold-route are separate tests"
+if A.hold_route:
+    k_all = np.where(is_band & (T["trk_kind"] == 0))[0]
+    rt = np.array([str(x) for x in T["scene_route"]])[T["trk_scene"][k_all]]
+    lab = T["trk_label"][k_all]
+    both = sorted(set(lab[rt == A.hold_route].tolist()) & set(lab[rt != A.hold_route].tolist()))
+    held = (rt == A.hold_route) & np.isin(lab, both)
+    tr_tracks, va_tracks = k_all[~held], k_all[held]
+    print(f"[mp_train {tag}] held-out recordings: {len(both)} people walked both routes; their {A.hold_route} "
+          f"recordings are the validation set, training uses the other route only", flush=True)
 if A.exclude_people:
     _people = sorted(set(T["trk_label"][tr_tracks].tolist()))
     _gone = set(np.random.default_rng(123).choice(_people, A.exclude_people, replace=False).tolist())
@@ -254,7 +268,8 @@ res = dict(band=A.band, variant=A.variant, seed=A.seed, arch=A.arch,
            n_val=len(va_win), val_acc=log[-1]["val_acc"], val_auroc=log[-1]["val_auroc"],
            log=log, args=vars(A), n_cross=len(cr_win), verdict=verdict, aborted=aborted, **cross)
 torch.save(dict(net=net.cpu().state_dict(), W=head.W.detach().cpu(), classes=classes,
-                variant=A.variant, cin=M.CHANNELS[A.variant], emb=A.emb, arch=A.arch, band=A.band, seed=A.seed),
+                variant=A.variant, cin=M.CHANNELS[A.variant], emb=A.emb, arch=A.arch, band=A.band, seed=A.seed,
+                hold_route=A.hold_route),
            os.path.join(A.out, f"model_{tag}.pt"))
 json.dump(res, open(os.path.join(A.out, f"model_{tag}.json"), "w"), indent=1)
 if ckpt_path and os.path.exists(ckpt_path):

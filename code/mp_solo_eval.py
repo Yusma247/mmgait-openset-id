@@ -1,9 +1,11 @@
-"""Single-person accuracy: one person walking alone, held-out walking (last 15% of each solo recording).
+"""Single-person accuracy: one person walking alone, held-out walking: the last 15% of each solo recording, or,
+for models trained with --hold-route, the whole held-out recordings on that route (a different recording).
 
 Choosing among all enrolled people, scored on
   3 s    one window
   10 s   8 consecutive windows of the same recording (hop 1 s), log-probabilities averaged
   30 s   28 consecutive windows
+  60 s   58 consecutive windows
   person all of a person's held-out walking pooled
 Same-session: the held-out walking comes from the same recordings as the training walking.
 
@@ -18,7 +20,7 @@ import mp_data as M
 import paths
 from mp_core import SCALE, load_model
 
-SPANS = {"3 s": 1, "10 s": 8, "30 s": 28}
+SPANS = {"3 s": 1, "10 s": 8, "30 s": 28, "60 s": 58}
 
 
 def main():
@@ -32,7 +34,14 @@ def main():
     T = M.load(a.tracks)
     F = M.Frames(T, dev)
     cidx = {c: i for i, c in enumerate(classes)}
-    va = np.where((T["trk_band"] == ck["band"]) & (T["trk_kind"] == 0) & (T["trk_split"] == 1))[0]
+    if ck.get("hold_route"):                                    # same selection as mp_train.py --hold-route
+        k_all = np.where((T["trk_band"] == ck["band"]) & (T["trk_kind"] == 0))[0]
+        rt = np.array([str(x) for x in T["scene_route"]])[T["trk_scene"][k_all]]
+        lab = T["trk_label"][k_all]
+        both = set(lab[rt == ck["hold_route"]].tolist()) & set(lab[rt != ck["hold_route"]].tolist())
+        va = k_all[(rt == ck["hold_route"]) & np.isin(lab, sorted(both))]
+    else:
+        va = np.where((T["trk_band"] == ck["band"]) & (T["trk_kind"] == 0) & (T["trk_split"] == 1))[0]
     win = M.build_windows(T, va)
     zs = []
     with torch.no_grad():
@@ -44,6 +53,7 @@ def main():
     y = np.array([cidx.get(int(T["trk_label"][k]), -1) for k in win[:, 0]])
     keep = y >= 0
     res = {"model": os.path.basename(a.model), "band": ck["band"], "variant": int(ck["variant"]),
+           "held_out": ck.get("hold_route") or "last 15% of each recording",
            "people": int(len(set(y[keep]))), "windows": int(keep.sum())}
     for name, L in SPANS.items():
         hits = []
