@@ -1,0 +1,65 @@
+"""Single-person accuracy: one person walking alone, held-out walking (last 15% of each solo recording).
+
+Choosing among all enrolled people, scored on
+  3 s    one window
+  10 s   8 consecutive windows of the same recording (hop 1 s), log-probabilities averaged
+  30 s   28 consecutive windows
+  person all of a person's held-out walking pooled
+Same-session: the held-out walking comes from the same recordings as the training walking.
+
+python mp_solo_eval.py --model ../results/runs_mp/model_77Ghz_radar_v1_s0.pt [--tracks ../prepared_pg_tracks_full.npz]
+"""
+import argparse, json, os
+
+import numpy as np
+import torch
+
+import mp_data as M
+import paths
+from mp_core import SCALE, load_model
+
+SPANS = {"3 s": 1, "10 s": 8, "30 s": 28}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full.npz"))
+    ap.add_argument("--out", default=None, help="json (default: next to the model, *_solo.json)")
+    a = ap.parse_args()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    net, W, classes, ck = load_model(a.model, dev)
+    T = M.load(a.tracks)
+    F = M.Frames(T, dev)
+    cidx = {c: i for i, c in enumerate(classes)}
+    va = np.where((T["trk_band"] == ck["band"]) & (T["trk_kind"] == 0) & (T["trk_split"] == 1))[0]
+    win = M.build_windows(T, va)
+    zs = []
+    with torch.no_grad():
+        for i in range(0, len(win), 512):
+            x, c = F.gather(win[i:i + 512, 1])
+            zs.append(torch.nn.functional.normalize(net(M.prepare(x, c, ck["variant"], train=False)), dim=1).cpu().numpy())
+    cos = np.concatenate(zs) @ W.T
+    lp = SCALE * cos - np.log(np.exp(SCALE * cos).sum(1, keepdims=True))
+    y = np.array([cidx.get(int(T["trk_label"][k]), -1) for k in win[:, 0]])
+    keep = y >= 0
+    res = {"model": os.path.basename(a.model), "band": ck["band"], "variant": int(ck["variant"]),
+           "people": int(len(set(y[keep]))), "windows": int(keep.sum())}
+    for name, L in SPANS.items():
+        hits = []
+        rec = T["trk_scene"][win[:, 0]]                          # blocks inside one recording, in time order
+        for r in np.unique(rec[keep]):
+            idx = np.where((rec == r) & keep)[0]
+            idx = idx[np.argsort(T["t"][win[idx, 1]], kind="stable")]
+            for s in range(0, len(idx) - L + 1, L):
+                b = idx[s:s + L]
+                hits.append(lp[b].mean(0).argmax() == y[b[0]])
+        res[name] = float(np.mean(hits)) if hits else None
+        res[f"{name} blocks"] = len(hits)
+    res["person"] = float(np.mean([lp[(y == p)].mean(0).argmax() == p for p in np.unique(y[keep])]))
+    print(json.dumps(res))
+    json.dump(res, open(a.out or a.model[:-3] + "_solo.json", "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
