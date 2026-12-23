@@ -378,3 +378,17 @@ people the model rejects for free).
   training frames, widening the density gap to the sparser group frames. Densifying training alone does not help.
 - Solo validation does not rank models for groups: 60 GHz and fused have the best solo val but name people in
   groups worse than 77 GHz. Choose models on the real group recordings.
+
+## 2026-12-23: notebook 9c, frame stacking (single seed screen; real group recordings, 120 s, mean N=2-5)
+
+| model | solo val | true N | N estimated |
+|---|---|---|---|
+| 77 GHz v4 | 0.599 | 0.686 | 0.493 |
+| 77 GHz v9 stacked | 0.678 | 0.718 | 0.512 |
+| 60 GHz v4 | 0.674 | 0.606 | 0.394 |
+| 60 GHz v9 stacked | 0.773 | 0.586 | 0.402 |
+
+- Stacking lifts solo validation strongly on both radars (+0.08, +0.10) but group naming only on 77 GHz
+  (+0.03 true N, +0.02 estimated); 60 GHz is flat (-0.02 / +0.01). Both changes are near single-seed noise.
+- Decision: walking speed (variant 8) is not used as a feature. It changes from day to day, so its same-session
+  gain would not carry to deployment; no stacking + speed variant.
