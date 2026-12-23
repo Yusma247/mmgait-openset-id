@@ -414,3 +414,9 @@ a density-matched augmentation.
 contain one. Only enrolled people are scored. On the 67 recordings where everyone present is enrolled: 120 s, true
 N 0.796 / 0.676 / 0.561 / 0.500 for N=2-5 (mean 0.633, all recordings 0.638). The headline is not inflated.
 Groups: 55 (28 / 15 / 8 / 4 for N=2-5), 52 of them recorded twice (fixed and free route).
+
+**Single person, fixed route vs free walking (notebook 9d-route, same models and held-out walking as 9d).**
+Last 15% of each solo recording, 48 identities, 3 s / 10 s: 77 GHz v4 fixed 0.732 / 0.978, free 0.568 / 0.855;
+60 GHz v4 fixed 0.819 / 0.992, free 0.632 / 0.918; fused v4 fixed 0.836 / 0.979, free 0.634 / 0.897. Free walking is
+0.16-0.20 lower per window, 0.07-0.12 lower at 10 s. Fixed-route tails give only 15-17 thirty-second spans, too few
+to quote.
