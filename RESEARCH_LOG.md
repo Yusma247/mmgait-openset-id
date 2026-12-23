@@ -360,3 +360,21 @@ people the model rejects for free).
   tuned tau 0.6-0.7); the unknown option only partly rejects people who are not enrolled.
 - Counting is the main bottleneck for the exact set (0.18 -> 0.29 when N is told); naming of the people found
   stays near 0.6-0.7.
+
+## 2026-12-23: notebook 9b (single seed screen; real group recordings, 120 s, mean N=2-5)
+
+| model | solo val | true N | N estimated |
+|---|---|---|---|
+| 77 GHz v4 | 0.599 | 0.686 | 0.493 |
+| 60 GHz v4 | 0.674 | 0.606 | 0.394 |
+| fused v4, 64 points | 0.690 | 0.542 | 0.473 |
+| 77 GHz v8 (v4 + walking speed) | 0.678 | 0.707 | 0.513 |
+| 60 GHz v8 (v4 + walking speed) | 0.751 | 0.642 | 0.428 |
+| fused v4, 128 points | 0.676 | 0.485 | 0.417 |
+
+- Walking speed (v8) helps on both radars and every column: +0.02/+0.04 true N, +0.02/+0.03 N estimated,
+  +0.08 solo val. Fused v4 reproduces its earlier 0.542 exactly (deterministic evaluation).
+- 128 points per fused person-frame is worse than 64 (0.485 vs 0.542): the extra points land mainly in dense solo
+  training frames, widening the density gap to the sparser group frames. Densifying training alone does not help.
+- Solo validation does not rank models for groups: 60 GHz and fused have the best solo val but name people in
+  groups worse than 77 GHz. Choose models on the real group recordings.
