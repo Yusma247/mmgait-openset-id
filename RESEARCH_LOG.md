@@ -392,3 +392,10 @@ people the model rejects for free).
   (+0.03 true N, +0.02 estimated); 60 GHz is flat (-0.02 / +0.01). Both changes are near single-seed noise.
 - Decision: walking speed (variant 8) is not used as a feature. It changes from day to day, so its same-session
   gain would not carry to deployment; no stacking + speed variant.
+
+**Does stacking pull in other people's points? No (`mp_stack_purity.py`, composite tracks, exact labels).** Share
+of a frame's points from its own person: 77 GHz 0.965 -> 0.958 stacked, 60 GHz 0.954 -> 0.947; share of the track's
+person unchanged (0.893, 0.864). Only 2-3% of stacked points come from a neighbour frame owned by someone else. The
+flat 60 GHz result is not contamination; 60 GHz frames already carry more points (composite N=5: 18.5 vs 12.6), so
+densifying them gains less. In crowds about 10-19% of a track's frames belong to another person (N=4-5: track
+person 0.85 / 0.81 with frame purity 0.95 / 0.94): track switches, not mixed frames. Composites have no occlusion.

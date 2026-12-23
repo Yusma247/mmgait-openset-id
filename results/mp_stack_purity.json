@@ -1,0 +1,138 @@
+{
+ "77Ghz_radar": {
+  "1": {
+   "frames": 8919,
+   "purity": 1.0,
+   "purity_stacked": 1.0,
+   "track_person": 1.0,
+   "track_person_stacked": 1.0,
+   "points_from_switch": 0.0,
+   "frames_with_switch": 0.0,
+   "points": 22.291064020630117,
+   "points_stacked": 61.1559591882498
+  },
+  "2": {
+   "frames": 16443,
+   "purity": 0.986702108705072,
+   "purity_stacked": 0.984003973885073,
+   "track_person": 0.968232290621389,
+   "track_person_stacked": 0.9685883017743693,
+   "points_from_switch": 0.006579627570570014,
+   "frames_with_switch": 0.017271787386729916,
+   "points": 19.859757951711973,
+   "points_stacked": 56.64604999087758
+  },
+  "3": {
+   "frames": 23446,
+   "purity": 0.9687176783886378,
+   "purity_stacked": 0.9624707309681094,
+   "track_person": 0.8903016589316941,
+   "track_person_stacked": 0.8908161484725621,
+   "points_from_switch": 0.017626272445468674,
+   "frames_with_switch": 0.04367482726264608,
+   "points": 17.653416360999746,
+   "points_stacked": 50.13034206261196
+  },
+  "4": {
+   "frames": 28611,
+   "purity": 0.9559911500111408,
+   "purity_stacked": 0.9471420475560831,
+   "track_person": 0.8661597388788403,
+   "track_person_stacked": 0.8668230612177961,
+   "points_from_switch": 0.026506878834580604,
+   "frames_with_switch": 0.06651287966166859,
+   "points": 15.143266575792527,
+   "points_stacked": 42.59910523924365
+  },
+  "5": {
+   "frames": 34202,
+   "purity": 0.9501899874047935,
+   "purity_stacked": 0.9397003468637823,
+   "track_person": 0.8518304250984957,
+   "track_person_stacked": 0.8526220944515769,
+   "points_from_switch": 0.028857956699656486,
+   "frames_with_switch": 0.07467399567276767,
+   "points": 12.617069177241097,
+   "points_stacked": 34.66595520729782
+  },
+  "all": {
+   "frames": 111621,
+   "purity": 0.9649273721174779,
+   "purity_stacked": 0.9577353588207708,
+   "track_person": 0.8925709027717119,
+   "track_person_stacked": 0.8931440171840399,
+   "points_from_switch": 0.020308387716264607,
+   "frames_with_switch": 0.05164798738588617,
+   "points": 16.162397756694528,
+   "points_stacked": 45.30227286980048
+  }
+ },
+ "60Ghz_radar": {
+  "1": {
+   "frames": 9995,
+   "purity": 1.0,
+   "purity_stacked": 1.0,
+   "track_person": 1.0,
+   "track_person_stacked": 1.0,
+   "points_from_switch": 0.0,
+   "frames_with_switch": 0.0,
+   "points": 25.02911455727864,
+   "points_stacked": 72.12966483241621
+  },
+  "2": {
+   "frames": 18123,
+   "purity": 0.9735884649340617,
+   "purity_stacked": 0.9693557749139267,
+   "track_person": 0.9344656673322573,
+   "track_person_stacked": 0.9345358731008707,
+   "points_from_switch": 0.01224957668718804,
+   "frames_with_switch": 0.030624068862771064,
+   "points": 26.274733763725653,
+   "points_stacked": 74.7212382055951
+  },
+  "3": {
+   "frames": 24001,
+   "purity": 0.9638492235675076,
+   "purity_stacked": 0.957225591281055,
+   "track_person": 0.9070077605815904,
+   "track_person_stacked": 0.9078362887766884,
+   "points_from_switch": 0.01987448813185696,
+   "frames_with_switch": 0.04987292196158494,
+   "points": 24.236740135827674,
+   "points_stacked": 69.07520519978334
+  },
+  "4": {
+   "frames": 29241,
+   "purity": 0.940489643514778,
+   "purity_stacked": 0.9305183910443804,
+   "track_person": 0.8049832390334847,
+   "track_person_stacked": 0.805534000895432,
+   "points_from_switch": 0.030956577643434853,
+   "frames_with_switch": 0.07732293697205977,
+   "points": 21.137888581101876,
+   "points_stacked": 59.6649225402688
+  },
+  "5": {
+   "frames": 33509,
+   "purity": 0.9348236441900404,
+   "purity_stacked": 0.925702508009028,
+   "track_person": 0.8076995646517073,
+   "track_person_stacked": 0.8087376081023075,
+   "points_from_switch": 0.034272688240968574,
+   "frames_with_switch": 0.08582768808379838,
+   "points": 18.48536214151422,
+   "points_stacked": 51.45540004177982
+  },
+  "all": {
+   "frames": 114869,
+   "purity": 0.9541177526053456,
+   "purity_stacked": 0.946866950513232,
+   "track_person": 0.8644902815840082,
+   "track_person_stacked": 0.8651174870959105,
+   "points_from_switch": 0.023963397131453245,
+   "frames_with_switch": 0.05997266451348928,
+   "points": 22.160617747172868,
+   "points_stacked": 62.69632363823138
+  }
+ }
+}
