@@ -420,3 +420,12 @@ Last 15% of each solo recording, 48 identities, 3 s / 10 s: 77 GHz v4 fixed 0.73
 60 GHz v4 fixed 0.819 / 0.992, free 0.632 / 0.918; fused v4 fixed 0.836 / 0.979, free 0.634 / 0.897. Free walking is
 0.16-0.20 lower per window, 0.07-0.12 lower at 10 s. Fixed-route tails give only 15-17 thirty-second spans, too few
 to quote.
+
+## 2026-12-24: new-walk fixes (mp_newwalk.py, variant 11)
+
+**Intensity reliance, same walk (77 GHz v1, CPU).** Setting the intensity channel to its frame mean at test time drops
+same-walk window accuracy from 0.514 to 0.090 (10 s: 0.834 -> 0.087). The model leans heavily on received power,
+which depends on clothing and the recording; multi-day training learns to ignore it (Pegoraro & Rossi 2021). The
+test-time ablation is out of distribution, so the real test is variant 11 (variant 4 without intensity) trained
+with --hold-route (notebook 9g). BatchNorm re-estimation on the same walk changes nothing (0.514 -> 0.514), as
+it should.

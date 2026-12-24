@@ -21,7 +21,7 @@ ap.add_argument("--tracks", default=str(paths.PROJECT / "prepared_pg_tracks_full
 ap.add_argument("--suffix", default="", help="appended to the run name, e.g. _np128 when --tracks is a "
                 "different build of the same band (otherwise the run would overwrite / be skipped as the default one)")
 ap.add_argument("--band", choices=["77Ghz_radar", "60Ghz_radar", "fused"], required=True)
-ap.add_argument("--variant", type=int, choices=list(range(10)), required=True)
+ap.add_argument("--variant", type=int, choices=sorted(M.CHANNELS), required=True)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=20)
 ap.add_argument("--batch", type=int, default=64)
